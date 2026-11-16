@@ -3,7 +3,7 @@ import Layout from "@/layout";
 import Login from "@/pages/login";
 import React, {lazy, Suspense} from "react";
 
-const modules = import.meta.glob('/src/pages/**/*.tsx');
+const modules = import.meta.glob('/web/pages/**/*.tsx');
 
 // 排除的路径（不需要在 Layout 内渲染的页面）
 const excludePaths = [
@@ -31,7 +31,7 @@ function buildRoutesFromFiles(): DataRouteObject[] {
   for (const path in modules) {
     // 转换路径
     let routePath = path
-      .replace('/src/pages', '')
+      .replace('/web/pages', '')
       .replace(/\.tsx$/, '')
       .replace(/\/index$/, '');  // dict.tsx 映射到父路径
 
@@ -64,7 +64,7 @@ export default function createRouter() {
         ...routes,
         {
           path: "*",
-          element: lazyLoad(modules['/src/pages/result/404.tsx'] as () => Promise<{ default: React.ComponentType }>)
+          element: lazyLoad(modules['/web/pages/result/404.tsx'] as () => Promise<{ default: React.ComponentType }>)
         }
       ],
     },
