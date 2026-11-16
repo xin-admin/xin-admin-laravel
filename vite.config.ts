@@ -7,7 +7,11 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: {
-      '@': '/src/'
+      '@': '/web/'
     }
+  },
+  build: {
+    outDir: 'public',
+    emptyOutDir: false,
   },
 })

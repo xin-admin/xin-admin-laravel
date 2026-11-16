@@ -5,7 +5,8 @@
 .phpactor.json
 .phpunit.result.cache
 /.codex
-/.cursor/
+/.cursor
+/.claude
 /.idea
 /.nova
 /.phpunit.cache
@@ -24,9 +25,8 @@ _ide_helper.php
 Homestead.json
 Homestead.yaml
 Thumbs.db
-
-/web/node_modules
-/web/dist
+pnpm-lock.yaml
+composer.lock
 
 # Editor directories and files
 .vscode/*

@@ -22,10 +22,11 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true,
 
-    "baseUrl": ".",
+    "baseUrl": "./",
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./web/*"]
     }
   },
-  "include": ["src", "./types/*.ts"]
+  "include": ["./web", "./types/*.ts"],
+  "exclude": ["node_modules", "dist", "vendor"]
 }
