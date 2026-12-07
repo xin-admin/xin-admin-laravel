@@ -183,10 +183,10 @@ class SystemDataSeeder extends Seeder
 
         $notices = [
             [
-                'title' => '温馨提醒：XinAdmin V3 新版本已正式发布',
+                'title' => '温馨提醒：XinAdmin V4 新版本已正式发布',
                 'type' => Notice::TYPE_ANNOUNCEMENT,
                 'status' => Notice::STATUS_NORMAL,
-                'content' => "欢迎使用 XinAdmin V3 管理后台。\n\n本次更新内容包括：\n1. 新增前台用户管理与通知公告模块；\n2. 统一后台表格操作栏与默认居中排版；\n3. 升级外观与布局抽屉，支持四种导航模式实时切换。",
+                'content' => "欢迎使用 XinAdmin V4 管理后台。\n\n本次更新内容包括：\n1. 新增前台用户管理与通知公告模块；\n2. 统一后台表格操作栏与默认居中排版；\n3. 升级外观与布局抽屉，支持四种导航模式实时切换。",
                 'remark' => '系统初始发布公告',
             ],
             [

@@ -305,7 +305,7 @@ const SettingDrawer: React.FC = () => {
                         type="secondary"
                         className="text-xs font-normal"
                     >
-                        XinAdmin V3
+                        XinAdmin V4
                     </Typography.Text>
                 </Flex>
             }

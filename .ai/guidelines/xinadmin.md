@@ -1,6 +1,6 @@
-# XinAdmin V3 Architecture & Conventions
+# XinAdmin V4 Architecture & Conventions
 
-XinAdmin V3 is a full-stack admin & user application built on Laravel 13, Inertia.js v3, React 19, Ant Design v6, Tailwind CSS v4, Laravel Fortify (with 2FA & WebAuthn Passkeys), Laravel Reverb, and Laravel Wayfinder.
+XinAdmin V4 is a full-stack admin & user application built on Laravel 13, Inertia.js v3, React 19, Ant Design v6, Tailwind CSS v4, Laravel Fortify (with 2FA & WebAuthn Passkeys), Laravel Reverb, and Laravel Wayfinder.
 
 ## Dual-Guard Architecture
 

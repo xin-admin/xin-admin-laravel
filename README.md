@@ -1,6 +1,6 @@
 <div align="center">
 
-# XinAdmin V3
+# XinAdmin V4
 
 **基于 Laravel 13 + Inertia.js v3 + React 19 + Ant Design v6 的现代全栈中后台快速开发框架**
 
@@ -21,7 +21,7 @@
 
 ## 项目简介
 
-**XinAdmin V3** 是 XinAdmin 新一代全栈中后台开发框架。与传统前后端完全分离的架构不同，V3 采用 **Laravel 13 + Inertia.js v3 + React 19 + Ant Design v6** 的现代全栈方案：保留单页应用（SPA）的流畅交互与组件化体验，同时通过 **Laravel Wayfinder** 实现从后端控制器/路由到前端 TypeScript 的端到端类型安全。
+**XinAdmin V4** 是 XinAdmin 新一代全栈中后台开发框架。与传统前后端完全分离的架构不同，V3 采用 **Laravel 13 + Inertia.js v3 + React 19 + Ant Design v6** 的现代全栈方案：保留单页应用（SPA）的流畅交互与组件化体验，同时通过 **Laravel Wayfinder** 实现从后端控制器/路由到前端 TypeScript 的端到端类型安全。
 
 框架内置**前后台双 Guard 认证体系**、**枚举驱动的细粒度 RBAC 权限系统**、**四种可实时切换的后台导航布局与主题引擎**，以及基于 **Laravel Reverb** 的 WebSocket 实时通知推送，同时深度集成 **Laravel Boost** 与 **Ant Design MCP**，开箱支持 AI 辅助开发工作流。
 
@@ -79,7 +79,7 @@
 ├── .ai/                              # 自定义 AI 规范与技能（经 Boost 同步至 AGENTS.md）
 │   ├── guidelines/
 │   │   ├── antd.md                   # Ant Design v6 开发规范
-│   │   └── xinadmin.md               # XinAdmin V3 架构与约定规范
+│   │   └── xinadmin.md               # XinAdmin V4 架构与约定规范
 │   └── skills/                       # 项目自定义技能
 ├── .agents/skills/                   # Laravel Boost 同步的领域技能
 ├── app/

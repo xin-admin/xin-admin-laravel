@@ -1,6 +1,6 @@
 <div align="center">
 
-# XinAdmin V3
+# XinAdmin V4
 
 **A Modern Full-Stack Enterprise Admin & Application Framework Built with Laravel 13, Inertia.js v3, React 19, and Ant Design v6**
 
@@ -21,9 +21,9 @@
 
 ## Overview
 
-**XinAdmin V3** is the next-generation full-stack administration framework in the XinAdmin ecosystem. Rebuilt on **Laravel 13 + Inertia.js v3 + React 19 + Ant Design v6**, V3 delivers a crisp SPA user experience without the boilerplate of maintaining a disconnected REST API layer, while **Laravel Wayfinder** provides end-to-end TypeScript route and controller action type safety.
+**XinAdmin V4** is the next-generation full-stack administration framework in the XinAdmin ecosystem. Rebuilt on **Laravel 13 + Inertia.js v3 + React 19 + Ant Design v6**, V3 delivers a crisp SPA user experience without the boilerplate of maintaining a disconnected REST API layer, while **Laravel Wayfinder** provides end-to-end TypeScript route and controller action type safety.
 
-Out of the box, XinAdmin V3 ships with a **dual-guard authentication architecture**, an **enum-driven RBAC permission system**, a **4-mode admin layout and live theme engine**, **WebSocket real-time notices powered by Laravel Reverb**, and an **AI-native workflow** backed by **Laravel Boost** and the **Ant Design MCP Server**.
+Out of the box, XinAdmin V4 ships with a **dual-guard authentication architecture**, an **enum-driven RBAC permission system**, a **4-mode admin layout and live theme engine**, **WebSocket real-time notices powered by Laravel Reverb**, and an **AI-native workflow** backed by **Laravel Boost** and the **Ant Design MCP Server**.
 
 ## Key Highlights
 
@@ -79,7 +79,7 @@ Out of the box, XinAdmin V3 ships with a **dual-guard authentication architectur
 ├── .ai/                              # Project AI guidelines & skills (compiled into AGENTS.md via Boost)
 │   ├── guidelines/
 │   │   ├── antd.md                   # Ant Design v6 rules & MCP conventions
-│   │   └── xinadmin.md               # XinAdmin V3 architecture & coding conventions
+│   │   └── xinadmin.md               # XinAdmin V4 architecture & coding conventions
 │   └── skills/                       # Project-specific skills
 ├── .agents/skills/                   # Domain skills synced by Laravel Boost
 ├── app/
@@ -200,4 +200,4 @@ This repository is structured for AI coding agents (Antigravity, Claude Code, Cu
 
 ## License
 
-XinAdmin V3 is open-sourced software licensed under the [MIT License](https://opensource.org/licenses/MIT).
+XinAdmin V4 is open-sourced software licensed under the [MIT License](https://opensource.org/licenses/MIT).
