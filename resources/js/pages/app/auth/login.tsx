@@ -1,0 +1,110 @@
+import {LockOutlined, UserOutlined} from '@ant-design/icons';
+import {Head, Link, router} from '@inertiajs/react';
+import {Alert, Button, Checkbox, Flex, Form, Input, Typography,} from 'antd';
+import {useState} from 'react';
+import PasskeyVerify from '@/components/passkey-verify';
+import {register} from '@/routes';
+import {store} from '@/routes/login';
+import {request} from '@/routes/password';
+
+type Props = {
+  status?: string;
+  canResetPassword: boolean;
+};
+
+type LoginValues = {
+  email: string;
+  password: string;
+  remember: boolean;
+};
+
+export default function Login({status, canResetPassword}: Props) {
+  const [form] = Form.useForm<LoginValues>();
+  const [processing, setProcessing] = useState(false);
+
+  function submit(values: LoginValues) {
+    if (processing) {
+      return;
+    }
+
+    router.post(store(), values, {
+      onStart: () => setProcessing(true),
+      onFinish: () => setProcessing(false),
+      onSuccess: () => form.resetFields(['password']),
+      onError: (errors) => {
+        form.setFields(
+          (['email', 'password', 'remember'] as const).map((name) => {
+            const error = errors[name];
+            return {
+              name,
+              errors: typeof error === 'string' ? [error] : (error ?? []),
+            };
+          }),
+        );
+      },
+    });
+  }
+
+  return (
+    <>
+      <Head title="登录"/>
+
+      {status && <Alert type="success" showIcon title={status} style={{marginBottom: 16}}/>}
+
+      <PasskeyVerify/>
+
+      <Form<LoginValues>
+        form={form}
+        layout="vertical"
+        initialValues={{remember: false}}
+        validateTrigger={['onChange', 'onBlur']}
+        onFinish={submit}
+        disabled={processing}
+      >
+        <Form.Item
+          label="邮箱"
+          name="email"
+          normalize={(value: string) => value.trim()}
+          validateFirst
+          rules={[
+            {required: true, message: '请输入邮箱'},
+            {type: 'email', message: '请输入有效的邮箱地址'},
+          ]}
+        >
+          <Input type="email" placeholder="email@example.com" prefix={<UserOutlined/>}/>
+        </Form.Item>
+
+        <Form.Item
+          label="密码"
+          name="password"
+          rules={[{required: true, message: '请输入密码'}]}
+        >
+          <Input.Password autoComplete="current-password" placeholder="请输入密码" prefix={<LockOutlined/>}/>
+        </Form.Item>
+
+        <Flex align="center" justify="space-between" gap="small" wrap>
+          <Form.Item name="remember" valuePropName="checked" className="mb-0!">
+            <Checkbox>记住我</Checkbox>
+          </Form.Item>
+          {canResetPassword && (
+            <Link href={request()}>忘记密码？</Link>
+          )}
+        </Flex>
+
+        <Button className="my-4" type="primary" htmlType="submit" block loading={processing} disabled={processing}>
+          登录
+        </Button>
+      </Form>
+
+      <Typography.Text type="secondary" className="text-center">
+        还没有账号？{' '}
+        <Link href={register()}>立即注册</Link>
+      </Typography.Text>
+    </>
+  );
+}
+
+Login.layout = {
+  title: '登录',
+  description: '登录以继续使用 XinAdmin',
+}

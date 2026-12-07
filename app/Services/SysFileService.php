@@ -2,107 +2,70 @@
 
 namespace App\Services;
 
-use App\Enum\FileType;
-use App\Models\SysFileModel;
-use Illuminate\Filesystem\FilesystemAdapter;
+use App\Enums\FileType;
+use App\Models\System\SysFile;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
-/**
- * 文件服务类
- */
 class SysFileService
 {
+    /**
+     * 上传文件并写入业务记录
+     */
+    public function upload(UploadedFile $file, int $groupId = 0, int $channel = 10, ?int $uploaderId = null): SysFile
+    {
+        $extension = strtolower($file->getClientOriginalExtension() ?: $file->extension());
+        $fileType = FileType::guessFromExtension($extension);
+        $path = Storage::putFile(date('Ymd'), $file);
+
+        if ($path === false) {
+            throw new RuntimeException('文件存储失败');
+        }
+
+        return SysFile::query()->create([
+            'group_id' => $groupId,
+            'channel' => $channel,
+            'file_type' => $fileType->value,
+            'file_name' => $file->getClientOriginalName(),
+            'file_path' => $path,
+            'file_size' => (int) $file->getSize(),
+            'file_ext' => $extension,
+            'uploader_id' => $uploaderId ?? Auth::guard('admin')->id(),
+        ]);
+    }
 
     /**
-     * 获取回收站列表
-     * @param array $params
-     * @return array
+     * 获取回收站分页列表
+     *
+     * @param  array<string, mixed>  $params
+     * @return array{data: list<mixed>, total: int, pageSize: int, current: int}
      */
     public function getTrashedList(array $params = []): array
     {
-        $pageSize = $params['pageSize'] ?? 10;
-        return SysFileModel::onlyTrashed()
-            ->paginate($pageSize)
-            ->toArray();
+        $pageSize = max(1, (int) ($params['pageSize'] ?? 15));
+        $paginator = SysFile::onlyTrashed()->latest('deleted_at')->paginate($pageSize);
+
+        return [
+            'data' => array_values($paginator->items()),
+            'total' => $paginator->total(),
+            'pageSize' => $paginator->perPage(),
+            'current' => $paginator->currentPage(),
+        ];
     }
 
     /**
-     * 获取存储磁盘实例
-     */
-    protected function disk($disk = null): FilesystemAdapter
-    {
-        if(!$disk) {
-            $disk = config('filesystems.default', 'local');
-        }
-        if ($disk === 's3' && !self::isS3Configured()) {
-            throw new RuntimeException(__('system.storage.s3_not_configured'));
-        }
-        /** @var FilesystemAdapter */
-        return Storage::disk($disk);
-    }
-
-    /**
-     * 生成存储路径
-     */
-    protected function generateStoragePath(string $extension): string
-    {
-        return date('Ymd') . '/' . uniqid() . '.' . $extension;
-    }
-
-    /**
-     * 上传文件
-     * @param UploadedFile $file 文件
-     * @param int $groupId 分组 ID
-     * @param int $channel 上传来源 0：匿名用户，10：后台用户，20：APP用户
-     * @param int|null $user_id 上传用户 ID
-     * @return array
-     */
-    public function upload(UploadedFile $file, int $groupId = 0, int $channel = 0, ?int $user_id = null): array
-    {
-        // 文件扩展名
-        $fileExt = strtolower($file->getClientOriginalExtension() ?: $file->extension());
-
-        if (empty($fileExt)) {
-            throw new RuntimeException('无法识别的文件扩展名');
-        }
-        // 推断文件类型
-        $fileType = FileType::guessFromExtension($fileExt);
-        // 获取储存路径
-        $storagePath = $this->generateStoragePath($fileExt);
-        // 获取磁盘
-        $disk = config('filesystems.default', 'local');
-        // 存储文件并设置可见性
-        $stored = $this->disk($disk)->put($storagePath, $file->getContent(), 'public');
-        if (!$stored) {
-            throw new RuntimeException(__('system.file.upload_failed'));
-        }
-        // 保存到数据库
-        $model = new SysFileModel();
-        $model->disk = $disk;
-        $model->group_id = $groupId;
-        $model->channel = $channel;
-        $model->file_type = $fileType->value;
-        $model->file_path = $storagePath;
-        $model->file_name = $file->getClientOriginalName();
-        $model->file_size = $file->getSize();
-        $model->file_ext = $fileExt;
-        $model->uploader_id = $user_id;
-        $model->save();
-        return $model->toArray();
-    }
-
-    /**
-     * 软删除文件（移入回收站）
+     * 软删除单个文件
      */
     public function delete(int $id): bool
     {
-        $file = SysFileModel::find($id);
-        if (!$file) {
-            throw new RuntimeException(__('system.file.not_found'));
+        $file = SysFile::query()->find($id);
+
+        if ($file === null) {
+            return false;
         }
 
         return (bool) $file->delete();
@@ -110,61 +73,99 @@ class SysFileService
 
     /**
      * 批量软删除文件
+     *
+     * @param  list<int>  $ids
      */
-    public function batchDelete(array $fileIds): int
+    public function batchDelete(array $ids): int
     {
-        return SysFileModel::whereIn('id', $fileIds)->delete();
+        return (int) SysFile::query()->whereIn('id', $ids)->delete();
     }
 
     /**
-     * 恢复已删除的文件
+     * 恢复单个软删除文件
      */
-    public function restore(int $fileId): bool
+    public function restore(int $id): bool
     {
-        $file = SysFileModel::withTrashed()->find($fileId);
-        if (!$file) {
-            throw new RuntimeException(__('system.file.not_found'));
+        $file = SysFile::onlyTrashed()->find($id);
+
+        if ($file === null) {
+            return false;
         }
 
-        return $file->restore();
+        return (bool) $file->restore();
     }
 
     /**
-     * 批量恢复文件
+     * 批量恢复软删除文件
+     *
+     * @param  list<int>  $ids
      */
-    public function batchRestore(array $fileIds): int
+    public function batchRestore(array $ids): int
     {
-        return SysFileModel::withTrashed()->whereIn('id', $fileIds)->restore();
+        return (int) SysFile::onlyTrashed()->whereIn('id', $ids)->restore();
     }
 
     /**
-     * 彻底删除文件（含物理删除）
+     * 彻底删除单个文件（同步删除存储文件）
      */
-    public function forceDelete(int $fileId): bool
+    public function forceDelete(int $id): bool
     {
-        $file = SysFileModel::withTrashed()->find($fileId);
-        if (!$file) {
-            throw new RuntimeException(__('system.file.not_found'));
+        $file = SysFile::withTrashed()->find($id);
+
+        if ($file === null) {
+            return false;
         }
 
-        // 删除物理文件
-        $this->disk($file->disk)->delete($file->file_path);
+        Storage::delete($file->file_path);
 
         return (bool) $file->forceDelete();
     }
 
     /**
      * 批量彻底删除文件
+     *
+     * @param  list<int>  $ids
      */
-    public function batchForceDelete(array $fileIds): int
+    public function batchForceDelete(array $ids): int
     {
-        $files = SysFileModel::withTrashed()->whereIn('id', $fileIds)->get();
+        $files = SysFile::withTrashed()->whereIn('id', $ids)->get();
+
+        if ($files->isEmpty()) {
+            return 0;
+        }
+
+        Storage::delete($files->pluck('file_path')->all());
+
         $count = 0;
 
         foreach ($files as $file) {
-            $this->disk($file->disk)->delete($file->file_path);
-            $file->forceDelete();
-            $count++;
+            if ($file->forceDelete()) {
+                $count++;
+            }
+        }
+
+        return $count;
+    }
+
+    /**
+     * 清空回收站
+     */
+    public function cleanTrashed(): int
+    {
+        $files = SysFile::onlyTrashed()->get();
+
+        if ($files->isEmpty()) {
+            return 0;
+        }
+
+        Storage::delete($files->pluck('file_path')->all());
+
+        $count = 0;
+
+        foreach ($files as $file) {
+            if ($file->forceDelete()) {
+                $count++;
+            }
         }
 
         return $count;
@@ -175,302 +176,110 @@ class SysFileService
      */
     public function download(int $fileId, ?string $filename = null): StreamedResponse
     {
-        $file = SysFileModel::find($fileId);
-        if (!$file) {
-            throw new RuntimeException(__('system.file.not_found'));
+        $file = SysFile::query()->find($fileId);
+
+        if ($file === null) {
+            throw new RuntimeException('文件不存在');
         }
 
-        $downloadName = $filename ?? $file->file_name;
-        return $this->disk($file->disk)->download($file->file_path, $downloadName);
+        if (! Storage::exists($file->file_path)) {
+            throw new RuntimeException('存储文件不存在');
+        }
+
+        return Storage::download($file->file_path, $filename ?? $file->file_name);
     }
 
     /**
-     * 获取文件流式响应（用于在线预览等场景）
+     * 复制单个文件到指定分组
      */
-    public function stream(int $fileId): StreamedResponse
+    public function copy(int $id, int $targetGroupId): SysFile
     {
-        $file = SysFileModel::find($fileId);
-        if (!$file) {
-            throw new RuntimeException(__('system.file.not_found'));
+        $file = SysFile::query()->find($id);
+
+        if ($file === null) {
+            throw new RuntimeException('文件不存在');
         }
 
-        $mimeType = $this->getMimeType($file->file_ext);
-
-        return response()->stream(
-            function () use ($file) {
-                $stream = $this->disk($file->disk)->readStream($file->file_path);
-                fpassthru($stream);
-                if (is_resource($stream)) {
-                    fclose($stream);
-                }
-            },
-            200,
-            [
-                'Content-Type' => $mimeType,
-                'Content-Disposition' => 'inline; filename="' . $file->file_name . '"',
-            ]
-        );
-    }
-
-    /**
-     * 获取文件内容
-     */
-    public function getContent(int $fileId): string
-    {
-        $file = SysFileModel::find($fileId);
-        if (!$file) {
-            throw new RuntimeException(__('system.file.not_found'));
+        if (! Storage::exists($file->file_path)) {
+            throw new RuntimeException('源文件不存在');
         }
 
-        return $this->disk($file->disk)->get($file->file_path);
-    }
+        $newPath = $this->generateCopyPath($file->file_ext);
+        Storage::copy($file->file_path, $newPath);
 
-    /**
-     * 获取文件访问URL
-     */
-    public function getUrl(int $fileId): ?string
-    {
-        $file = SysFileModel::find($fileId);
-        if (!$file) {
-            return null;
-        }
-
-        return $this->disk($file->disk)->url($file->file_path);
-    }
-
-    /**
-     * 根据路径获取访问URL
-     */
-    public function getUrlByPath(string $path, ?string $disk = null): string
-    {
-        return $this->disk($disk)->url($path);
-    }
-
-    /**
-     * 获取文件元数据信息
-     */
-    public function getMetadata(int $fileId): ?array
-    {
-        $file = SysFileModel::find($fileId);
-        if (!$file) {
-            return null;
-        }
-
-        $disk = $this->disk($file->disk);
-
-        return [
-            'id' => $file->id,
-            'name' => $file->file_name,
-            'path' => $file->file_path,
-            'disk' => $file->disk,
-            'size' => $file->file_size,
-            'extension' => $file->file_ext,
-            'mime_type' => $this->getMimeType($file->file_ext),
-            'last_modified' => $disk->exists($file->file_path)
-                ? date('Y-m-d H:i:s', $disk->lastModified($file->file_path))
-                : null,
-            'url' => $this->getUrl($file->id),
-            'group_id' => $file->group_id,
-            'uploader_id' => $file->uploader_id,
-            'created_at' => $file->created_at?->format('Y-m-d H:i:s'),
-            'updated_at' => $file->updated_at?->format('Y-m-d H:i:s'),
-        ];
-    }
-
-    /**
-     * 复制文件
-     */
-    public function copy(int $fileId, int $targetGroupId = 0): array
-    {
-        $file = SysFileModel::find($fileId);
-        if (!$file) {
-            throw new RuntimeException(__('system.file.not_found'));
-        }
-
-        $newPath = $this->generateStoragePath($file->file_ext);
-
-        $this->disk($file->disk)->copy($file->file_path, $newPath);
-
-        // 创建新的文件记录
-        $newFile = SysFileModel::create([
-            'disk' => $file->disk,
+        return SysFile::query()->create([
             'group_id' => $targetGroupId,
             'channel' => $file->channel,
-            'file_name' => $file->file_name,
             'file_type' => $file->file_type,
+            'file_name' => $file->file_name,
             'file_path' => $newPath,
             'file_size' => $file->file_size,
             'file_ext' => $file->file_ext,
-            'uploader_id' => Auth::id(),
+            'uploader_id' => Auth::guard('admin')->id() ?? $file->uploader_id,
         ]);
-
-        return $newFile->toArray();
     }
 
     /**
-     * 批量复制文件
+     * 批量复制文件到指定分组
+     *
+     * @param  list<int>  $ids
+     * @return list<SysFile>
      */
-    public function batchCopy(array $fileIds, int $targetGroupId = 0): bool
+    public function batchCopy(array $ids, int $targetGroupId): array
     {
-        $files = SysFileModel::whereIn('id', $fileIds)->get();
-        $fileArray = [];
+        $copied = [];
 
-        foreach ($files as $file) {
-
-            $newPath = $this->generateStoragePath($file->file_ext);
-
-            $this->disk($file->disk)->copy($file->file_path, $newPath);
-
-            $fileArray[] =[
-                'disk' => $file->disk,
-                'group_id' => $targetGroupId,
-                'channel' => $file->channel,
-                'file_name' => $file->file_name,
-                'file_type' => $file->file_type,
-                'file_path' => $newPath,
-                'file_size' => $file->file_size,
-                'file_ext' => $file->file_ext,
-                'uploader_id' => Auth::id(),
-                'created_at' => now(),
-                'updated_at' => now(),
-            ];
+        foreach ($ids as $id) {
+            $copied[] = $this->copy($id, $targetGroupId);
         }
-        return SysFileModel::insert($fileArray);
+
+        return $copied;
     }
 
     /**
-     * 移动文件
+     * 移动单个文件到指定分组
      */
-    public function move(int $fileId, int $groupId): bool
+    public function move(int $id, int $targetGroupId): bool
     {
-        $file = SysFileModel::find($fileId);
-        return $file->update(['group_id' => $groupId]);
+        $file = SysFile::query()->find($id);
+
+        if ($file === null) {
+            return false;
+        }
+
+        return $file->update(['group_id' => $targetGroupId]);
     }
 
     /**
-     * 批量移动
+     * 批量移动文件到指定分组
+     *
+     * @param  list<int>  $ids
      */
-    public function batchMove(array $fileIds, int $groupId): int
+    public function batchMove(array $ids, int $targetGroupId): int
     {
-        return SysFileModel::whereIn('id', $fileIds)->update(['group_id' => $groupId]);
+        return SysFile::query()->whereIn('id', $ids)->update(['group_id' => $targetGroupId]);
     }
 
     /**
      * 重命名文件
      */
-    public function rename(int $fileId, string $newName): bool
+    public function rename(int $id, string $newName): SysFile
     {
-        $file = SysFileModel::find($fileId);
-        if (!$file) {
-            throw new RuntimeException(['success' => false, 'msg' => __('system.file.not_found')]);
+        $file = SysFile::query()->find($id);
+
+        if ($file === null) {
+            throw new RuntimeException('文件不存在');
         }
 
-        return $file->update(['file_name' => $newName]);
+        $file->update(['file_name' => $newName]);
+
+        return $file->refresh();
     }
 
-    /**
-     * 检查文件是否存在
-     */
-    public function exists(int $fileId): bool
+    protected function generateCopyPath(string $extension): string
     {
-        $file = SysFileModel::find($fileId);
-        if (!$file) {
-            return false;
-        }
+        $suffix = $extension !== '' ? '.'.$extension : '';
 
-        return $this->disk($file->disk)->exists($file->file_path);
-    }
-
-    /**
-     * 获取文件大小（字节）
-     */
-    public function getSize(int $fileId): ?int
-    {
-        $file = SysFileModel::find($fileId);
-        if (!$file) {
-            return null;
-        }
-
-        return $this->disk($file->disk)->size($file->file_path);
-    }
-
-    /**
-     * 获取MIME类型
-     */
-    protected function getMimeType(string $extension): string
-    {
-        $mimeTypes = [
-            // 图片
-            'jpg' => 'image/jpeg',
-            'jpeg' => 'image/jpeg',
-            'png' => 'image/png',
-            'gif' => 'image/gif',
-            'webp' => 'image/webp',
-            'avif' => 'image/avif',
-            'bmp' => 'image/bmp',
-            'svg' => 'image/svg+xml',
-            // 音频
-            'mp3' => 'audio/mpeg',
-            'wav' => 'audio/wav',
-            'ogg' => 'audio/ogg',
-            'flac' => 'audio/flac',
-            'aac' => 'audio/aac',
-            // 视频
-            'mp4' => 'video/mp4',
-            'webm' => 'video/webm',
-            'mkv' => 'video/x-matroska',
-            'mov' => 'video/quicktime',
-            'avi' => 'video/x-msvideo',
-            // 文档
-            'pdf' => 'application/pdf',
-            'doc' => 'application/msword',
-            'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-            'xls' => 'application/vnd.ms-excel',
-            'xlsx' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-            // 压缩包
-            'zip' => 'application/zip',
-            'rar' => 'application/vnd.rar',
-            '7z' => 'application/x-7z-compressed',
-            // 其他
-            'json' => 'application/json',
-            'xml' => 'application/xml',
-            'txt' => 'text/plain',
-        ];
-
-        return $mimeTypes[strtolower($extension)] ?? 'application/octet-stream';
-    }
-
-    /**
-     * 清空回收站文件
-     */
-    public function cleanTrashed(): int
-    {
-        $expiredFiles = SysFileModel::onlyTrashed()->get();
-        $count = 0;
-        foreach ($expiredFiles as $file) {
-            $this->disk($file->disk)->delete($file->file_path);
-            $file->forceDelete();
-            $count++;
-        }
-        return $count;
-    }
-
-
-    /**
-     * 检查 S3 配置是否有效
-     * @return bool
-     */
-    public static function isS3Configured(): bool
-    {
-        $storageConfig = config('filesystems.disks.s3', []);
-
-        if (empty($storageConfig)) {
-            return false;
-        }
-
-        return !empty($storageConfig['key'])
-            && !empty($storageConfig['secret'])
-            && !empty($storageConfig['bucket'])
-            && !empty($storageConfig['region']);
+        return date('Ymd').'/'.Str::random(40).$suffix;
     }
 }

@@ -2,35 +2,89 @@
 
 namespace App\Providers;
 
-use App\Ai\Boots\Reasonix;
-use App\Models\SysAccessToken;
+use App\Support\BoostExtraMcpSync;
+use Carbon\CarbonImmutable;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Console\Events\CommandFinished;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Date;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
-use Laravel\Boost\Boost;
-use Laravel\Sanctum\Sanctum;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rules\Password;
+use Laravel\Boost\Install\AgentsDetector;
 
 class AppServiceProvider extends ServiceProvider
 {
-
     /**
      * Register any application services.
      */
     public function register(): void
     {
-
+        //
     }
-
 
     /**
      * Bootstrap any application services.
      */
     public function boot(): void
     {
-        //
-        Sanctum::usePersonalAccessTokenModel(SysAccessToken::class);
-        // reasonix
-        Boost::registerAgent('reasonix', Reasonix::class);
+        $this->configureDefaults();
+        $this->configureRateLimiting();
+        $this->configureBoostExtraMcpServers();
     }
 
+    /**
+     * Configure default behaviors for production-ready applications.
+     */
+    protected function configureDefaults(): void
+    {
+        Date::use(CarbonImmutable::class);
 
+        DB::prohibitDestructiveCommands(
+            app()->isProduction(),
+        );
 
+        Password::defaults(fn (): ?Password => app()->isProduction()
+            ? Password::min(12)
+                ->mixedCase()
+                ->letters()
+                ->numbers()
+                ->symbols()
+                ->uncompromised()
+            : null,
+        );
+    }
+
+    /**
+     * Configure rate limiting for the admin authentication routes.
+     */
+    protected function configureRateLimiting(): void
+    {
+        RateLimiter::for('admin-login', function (Request $request) {
+            $throttleKey = Str::transliterate(Str::lower($request->input('email')).'|'.$request->ip());
+
+            return Limit::perMinute(5)->by($throttleKey);
+        });
+    }
+
+    /**
+     * Automatically sync configured extra MCP servers after Boost install/update commands.
+     */
+    protected function configureBoostExtraMcpServers(): void
+    {
+        if (! $this->app->runningInConsole() || ! class_exists(AgentsDetector::class)) {
+            return;
+        }
+
+        Event::listen(CommandFinished::class, function (CommandFinished $event): void {
+            if (! BoostExtraMcpSync::shouldHandle($event)) {
+                return;
+            }
+
+            $this->app->make(BoostExtraMcpSync::class)->handle($event);
+        });
+    }
 }

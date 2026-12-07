@@ -1,0 +1,38 @@
+@import 'tailwindcss';
+
+@source '../views';
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+
+@custom-variant dark (&:is(.dark *));
+
+@theme {
+    --font-sans:
+        'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
+        'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
+        'Noto Color Emoji';
+}
+
+/* Ant Design 表格列默认居中展示（显式传入 align 属性时由内联样式覆盖） */
+.ant-table-wrapper .ant-table-container .ant-table-thead > tr > th,
+.ant-table-wrapper .ant-table-container .ant-table-thead > tr > td,
+.ant-table-wrapper .ant-table-container .ant-table-tbody > tr > th,
+.ant-table-wrapper .ant-table-container .ant-table-tbody > tr > td {
+    text-align: center;
+}
+
+.ant-table-wrapper .ant-table-container .ant-table-column-sorters,
+.ant-table-wrapper .ant-table-container .ant-table-filter-column {
+    justify-content: center;
+    gap: 4px;
+}
+
+.ant-table-wrapper
+    .ant-table-container
+    .ant-table-column-sorters
+    .ant-table-column-title,
+.ant-table-wrapper
+    .ant-table-container
+    .ant-table-filter-column
+    .ant-table-column-title {
+    flex: 0 1 auto;
+}

@@ -1,10 +1,9 @@
 <?php
 
-
 use App\Providers\AppServiceProvider;
-use App\Providers\PaginationProvider;
+use App\Providers\FortifyServiceProvider;
 
 return [
     AppServiceProvider::class,
-    PaginationProvider::class,
+    FortifyServiceProvider::class,
 ];
