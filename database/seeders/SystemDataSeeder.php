@@ -37,10 +37,38 @@ class SystemDataSeeder extends Seeder
         );
 
         $items = [
-            ['key' => 'title', 'title' => '网站标题', 'values' => 'Xin Admin', 'type' => SiteConfigType::Input->value, 'sort' => 10],
-            ['key' => 'logo', 'title' => '网站 Logo', 'values' => 'https://file.xinadmin.cn/file/favicons.ico', 'type' => SiteConfigType::Input->value, 'sort' => 9],
-            ['key' => 'subtitle', 'title' => '网站副标题', 'values' => 'Xin Admin 快速开发框架', 'type' => SiteConfigType::Input->value, 'sort' => 8],
-            ['key' => 'describe', 'title' => '网站描述', 'values' => '没有描述', 'type' => SiteConfigType::TextArea->value, 'sort' => 7],
+            [
+                'key' => 'title',
+                'title' => '网站标题',
+                'describe' => '显示在浏览器标签页、导航栏品牌位、登录页及页脚版权中的站点名称',
+                'values' => 'Xin Admin',
+                'type' => SiteConfigType::Input->value,
+                'sort' => 10,
+            ],
+            [
+                'key' => 'logo',
+                'title' => '网站 Logo',
+                'describe' => '网站品牌图标与浏览器 Favicon，支持直接上传图片或填写图片链接',
+                'values' => 'https://file.xinadmin.cn/file/favicons.ico',
+                'type' => SiteConfigType::Image->value,
+                'sort' => 9,
+            ],
+            [
+                'key' => 'subtitle',
+                'title' => '网站副标题',
+                'describe' => '显示在首页标签、登录页底部及站点简介中的副标题',
+                'values' => 'Xin Admin 快速开发框架',
+                'type' => SiteConfigType::Input->value,
+                'sort' => 8,
+            ],
+            [
+                'key' => 'describe',
+                'title' => '网站描述',
+                'describe' => '用于首页介绍及 HTML Meta Description 搜索引擎摘要',
+                'values' => '现代化后台管理脚手架，内置完整认证体系、深色模式与类型安全路由，让你专注于业务本身。',
+                'type' => SiteConfigType::TextArea->value,
+                'sort' => 7,
+            ],
         ];
 
         foreach ($items as $item) {
@@ -48,7 +76,7 @@ class SystemDataSeeder extends Seeder
                 ['group_id' => $webGroup->id, 'key' => $item['key']],
                 [
                     'title' => $item['title'],
-                    'describe' => '',
+                    'describe' => $item['describe'],
                     'values' => $item['values'],
                     'type' => $item['type'],
                     'sort' => $item['sort'],

@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\Admins\Admin;
+use App\Services\SiteConfigService;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -37,10 +38,12 @@ class HandleInertiaRequests extends Middleware
     public function share(Request $request): array
     {
         $admin = $request->user('admin');
+        $siteConfig = SiteConfigService::webConfig();
 
         return [
             ...parent::share($request),
-            'name' => config('app.name'),
+            'name' => $siteConfig['title'],
+            'siteConfig' => $siteConfig,
             'auth' => [
                 'user' => $request->user(),
                 'admin' => $admin,

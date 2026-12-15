@@ -16,7 +16,9 @@ class SiteConfigGroupController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
-        $query = SiteConfigGroup::query()->orderBy('id');
+        $query = SiteConfigGroup::query()
+            ->withCount('configs')
+            ->orderBy('id');
         $keyword = trim((string) $request->input('keywordSearch', ''));
 
         if ($keyword !== '') {

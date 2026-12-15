@@ -85,6 +85,55 @@ class SiteConfigService
     }
 
     /**
+     * 获取规范化的网站基础设置（web 分组），用于全局页面与模板渲染
+     *
+     * @return array{
+     *     title: string,
+     *     logo: string,
+     *     subtitle: string,
+     *     describe: string
+     * }&array<string, mixed>
+     */
+    public static function webConfig(): array
+    {
+        $fallbackTitle = trim((string) config('app.name', 'XinAdmin'));
+
+        if ($fallbackTitle === '') {
+            $fallbackTitle = 'XinAdmin';
+        }
+
+        $defaults = [
+            'title' => $fallbackTitle,
+            'logo' => '',
+            'subtitle' => '',
+            'describe' => '',
+        ];
+
+        try {
+            $raw = self::get('web', []);
+        } catch (\Throwable) {
+            return $defaults;
+        }
+
+        if (! is_array($raw)) {
+            return $defaults;
+        }
+
+        $title = is_scalar($raw['title'] ?? null) ? trim((string) $raw['title']) : '';
+        $logo = is_scalar($raw['logo'] ?? null) ? trim((string) $raw['logo']) : '';
+        $subtitle = is_scalar($raw['subtitle'] ?? null) ? trim((string) $raw['subtitle']) : '';
+        $describe = is_scalar($raw['describe'] ?? null) ? trim((string) $raw['describe']) : '';
+
+        return [
+            ...$raw,
+            'title' => $title !== '' ? $title : $fallbackTitle,
+            'logo' => $logo,
+            'subtitle' => $subtitle,
+            'describe' => $describe,
+        ];
+    }
+
+    /**
      * 批量保存站点配置项
      *
      * @param  list<array{id: int, value: mixed}>  $configs

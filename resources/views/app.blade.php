@@ -30,16 +30,31 @@
             }
         </style>
 
-        <link rel="icon" href="/favicon.ico" sizes="any">
-        <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-        <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+        @php
+            $siteTitle = $siteConfig['title'] ?? config('app.name', 'Laravel');
+            $siteLogo = $siteConfig['logo'] ?? '';
+            $siteDescribe = $siteConfig['describe'] ?? '';
+        @endphp
+
+        @if ($siteDescribe !== '')
+            <meta name="description" content="{{ $siteDescribe }}">
+        @endif
+
+        @if ($siteLogo !== '')
+            <link rel="icon" href="{{ $siteLogo }}">
+            <link rel="apple-touch-icon" href="{{ $siteLogo }}">
+        @else
+            <link rel="icon" href="/favicon.ico" sizes="any">
+            <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+            <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+        @endif
 
         @fonts
 
         @viteReactRefresh
         @vite(['resources/css/app.css', 'resources/js/app.tsx', "resources/js/pages/{$page['component']}.tsx"])
         <x-inertia::head>
-            <title>{{ config('app.name', 'Laravel') }}</title>
+            <title>{{ $siteTitle }}</title>
         </x-inertia::head>
     </head>
     <body class="font-sans antialiased">

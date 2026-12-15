@@ -7,8 +7,9 @@ import {
 import { Link } from '@inertiajs/react';
 import { Button, Card, Flex, Tag, Tooltip, Typography, theme } from 'antd';
 import type { ReactNode } from 'react';
-import logo from '@/assets/logo.svg';
+import SiteLogo from '@/components/site-logo';
 import { useAppearance } from '@/hooks/use-appearance';
+import { useSiteConfig } from '@/hooks/use-site-config';
 import { home } from '@/routes';
 
 type AdminAuthLayoutProps = {
@@ -23,6 +24,7 @@ export default function AdminAuthLayout({
     children,
 }: AdminAuthLayoutProps) {
     const { resolvedAppearance, updateAppearance } = useAppearance();
+    const siteConfig = useSiteConfig();
     const { token } = theme.useToken();
     const isDark = resolvedAppearance === 'dark';
 
@@ -88,16 +90,12 @@ export default function AdminAuthLayout({
                         style={{ marginBottom: 28, textAlign: 'center' }}
                     >
                         <Flex align="center" gap={10}>
-                            <img
-                                src={logo}
-                                alt="XinAdmin"
-                                style={{ width: 36, height: 36 }}
-                            />
+                            <SiteLogo size={36} style={{ borderRadius: 8 }} />
                             <Typography.Title
                                 level={4}
                                 style={{ margin: 0, letterSpacing: '-0.02em' }}
                             >
-                                XinAdmin
+                                {siteConfig.title}
                             </Typography.Title>
                             <Tag
                                 color="blue"
@@ -128,7 +126,8 @@ export default function AdminAuthLayout({
                 type="secondary"
                 style={{ textAlign: 'center', fontSize: 12 }}
             >
-                © {new Date().getFullYear()} XinAdmin · 后台管理系统
+                © {new Date().getFullYear()} {siteConfig.title} ·{' '}
+                {siteConfig.subtitle || '后台管理系统'}
             </Typography.Text>
         </main>
     );

@@ -7,10 +7,13 @@ import {
 } from '@ant-design/icons';
 import { Button, Drawer, Flex } from 'antd';
 import React, { useState } from 'react';
+import SiteLogo from '@/components/site-logo';
+import { useSiteConfig } from '@/hooks/use-site-config';
 import { useAdminLayout } from '@/layouts/admin/layout-context';
 import MenuRender from '@/layouts/admin/menu-render';
 
 const MobileDrawerMenu: React.FC = () => {
+    const siteConfig = useSiteConfig();
     const {
         palette,
         resolvedAppearance,
@@ -33,7 +36,14 @@ const MobileDrawerMenu: React.FC = () => {
             </div>
 
             <Drawer
-                title="导航菜单"
+                title={
+                    <Flex align="center" gap={8}>
+                        <SiteLogo size={22} style={{ borderRadius: 4 }} />
+                        <span className="truncate text-sm font-semibold">
+                            {siteConfig.title}
+                        </span>
+                    </Flex>
+                }
                 placement="left"
                 width={260}
                 open={open}

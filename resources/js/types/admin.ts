@@ -147,8 +147,17 @@ export type SiteConfigGroupRecord = {
     title: string;
     key: string;
     remark: string | null;
+    configs_count?: number;
     created_at: string;
     updated_at: string;
+};
+
+export type SiteWebConfig = {
+    title: string;
+    logo: string;
+    subtitle: string;
+    describe: string;
+    [key: string]: unknown;
 };
 
 export type SiteConfigTypeValue =
@@ -157,7 +166,8 @@ export type SiteConfigTypeValue =
     | 'InputNumber'
     | 'Switch'
     | 'Radio'
-    | 'Checkbox';
+    | 'Checkbox'
+    | 'Image';
 
 export type SiteConfigItemRecord = {
     id: number;

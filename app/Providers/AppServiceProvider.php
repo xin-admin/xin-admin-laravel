@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Services\SiteConfigService;
 use App\Support\BoostExtraMcpSync;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -11,9 +12,11 @@ use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
+use Illuminate\View\View as IlluminateView;
 use Laravel\Boost\Install\AgentsDetector;
 
 class AppServiceProvider extends ServiceProvider
@@ -33,7 +36,18 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
         $this->configureRateLimiting();
+        $this->configureViewComposers();
         $this->configureBoostExtraMcpServers();
+    }
+
+    /**
+     * Share normalized site configuration with the root Inertia Blade template.
+     */
+    protected function configureViewComposers(): void
+    {
+        View::composer('app', function (IlluminateView $view): void {
+            $view->with('siteConfig', SiteConfigService::webConfig());
+        });
     }
 
     /**

@@ -1,8 +1,10 @@
 import { MenuFoldOutlined, MenuUnfoldOutlined } from '@ant-design/icons';
 import { router } from '@inertiajs/react';
-import { Button, Layout, Menu, type MenuProps, theme } from 'antd';
+import { Button, Layout, Menu, type MenuProps } from 'antd';
 import React, { useMemo } from 'react';
+import SiteLogo from '@/components/site-logo';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { useSiteConfig } from '@/hooks/use-site-config';
 import { findMenuItemByKey } from '@/layouts/admin-menu';
 import BreadcrumbRender from '@/layouts/admin/breadcrumb-render';
 import HeaderRightRender from '@/layouts/admin/header-right-render';
@@ -11,11 +13,10 @@ import MenuRender from '@/layouts/admin/menu-render';
 import { dashboard } from '@/routes/admin';
 
 const { Header } = Layout;
-const { useToken } = theme;
 
 const HeaderRender: React.FC = () => {
-    const { token } = useToken();
     const isMobile = useIsMobile();
+    const siteConfig = useSiteConfig();
     const {
         menus,
         layout,
@@ -76,32 +77,12 @@ const HeaderRender: React.FC = () => {
             className="flex shrink-0 cursor-pointer items-center gap-2.5 select-none"
             onClick={() => router.visit(dashboard.url())}
         >
-            <div
-                className="flex h-7 w-7 items-center justify-center rounded-lg text-sm font-bold shadow-xs"
-                style={{
-                    backgroundColor: token.colorPrimary,
-                    color:
-                        palette.isDark && token.colorPrimary === '#e4e4e7'
-                            ? '#09090b'
-                            : '#ffffff',
-                }}
-            >
-                X
-            </div>
+            <SiteLogo size={28} style={{ borderRadius: 6 }} />
             <span
-                className="text-[15px] font-semibold tracking-tight whitespace-nowrap"
+                className="max-w-44 truncate text-[15px] font-semibold tracking-tight whitespace-nowrap"
                 style={{ color: palette.textPrimary }}
             >
-                XinAdmin
-            </span>
-            <span
-                className="rounded-full px-1.5 py-0.5 text-[10px] leading-none font-medium"
-                style={{
-                    background: token.colorPrimaryBg,
-                    color: token.colorPrimary,
-                }}
-            >
-                v3
+                {siteConfig.title}
             </span>
         </div>
     );

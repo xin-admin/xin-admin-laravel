@@ -10,6 +10,7 @@ enum SiteConfigType: string
     case Switch = 'Switch';
     case Radio = 'Radio';
     case Checkbox = 'Checkbox';
+    case Image = 'Image';
 
     public function castValue(mixed $value): mixed
     {
