@@ -17,7 +17,7 @@ const FooterRender: React.FC = () => {
             }}
         >
             <div className="flex w-full items-center justify-center text-xs">
-                XinAdmin V4 · © {currentYear}
+                XinAdmin · © {currentYear}
             </div>
         </Footer>
     );

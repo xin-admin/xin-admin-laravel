@@ -298,19 +298,9 @@ const SettingDrawer: React.FC = () => {
 
     return (
         <Drawer
-            title={
-                <Flex align="center" gap={8}>
-                    <span>外观与布局</span>
-                    <Typography.Text
-                        type="secondary"
-                        className="text-xs font-normal"
-                    >
-                        XinAdmin V4
-                    </Typography.Text>
-                </Flex>
-            }
+            title="外观与布局"
             placement="right"
-            width={340}
+            size={340}
             open={settingOpen}
             onClose={() => setSettingOpen(false)}
             footer={
