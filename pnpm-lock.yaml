@@ -14,42 +14,21 @@ importers:
       '@inertiajs/react':
         specifier: ^3.0.0
         version: 3.11.0(@laravel/echo-react@2.6.3(pusher-js@8.6.0)(react@19.3.1))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@inertiajs/vite':
-        specifier: ^3.0.0
-        version: 3.11.0(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@22.20.8)(jiti@2.7.0)(typescript@5.9.3))
       '@laravel/echo-react':
         specifier: ^2.6.3
         version: 2.6.3(pusher-js@8.6.0)(react@19.3.1)
       '@laravel/passkeys':
         specifier: ^0.2.0
         version: 0.2.0(react@19.3.1)
-      '@tailwindcss/vite':
-        specifier: ^4.1.11
-        version: 4.3.5(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@22.20.8)(jiti@2.7.0)(typescript@5.9.3))
-      '@types/react':
-        specifier: ^19.2.0
-        version: 19.3.3
-      '@types/react-dom':
-        specifier: ^19.2.0
-        version: 19.3.0(@types/react@19.3.3)
-      '@vitejs/plugin-react':
-        specifier: ^6.2.0
-        version: 6.3.1(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@22.20.8)(jiti@2.7.0)(typescript@5.9.3))(oxc-transform-react@0.156.0)
       antd:
         specifier: ^6.7.2
         version: 6.7.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       antd-style:
         specifier: ^4.1.0
         version: 4.1.0(@types/react@19.3.3)(antd@6.7.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@11.0.0)
-      concurrently:
-        specifier: ^10.0.3
-        version: 10.1.0
       laravel-echo:
         specifier: ^2.6.3
         version: 2.6.3(pusher-js@8.6.0)
-      laravel-vite-plugin:
-        specifier: ^3.1
-        version: 3.2.1(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@22.20.8)(jiti@2.7.0)(typescript@5.9.3))
       pusher-js:
         specifier: ^8.6.0
         version: 8.6.0
@@ -62,22 +41,43 @@ importers:
       tailwindcss:
         specifier: ^4.0.0
         version: 4.3.5
+    devDependencies:
+      '@inertiajs/vite':
+        specifier: ^3.0.0
+        version: 3.11.0(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@22.20.8)(jiti@2.7.0)(typescript@5.9.3))
+      '@laravel/vite-plugin-wayfinder':
+        specifier: ^0.1.3
+        version: 0.1.11
+      '@tailwindcss/vite':
+        specifier: ^4.1.11
+        version: 4.3.5(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@22.20.8)(jiti@2.7.0)(typescript@5.9.3))
+      '@types/node':
+        specifier: ^22.13.5
+        version: 22.20.8
+      '@types/react':
+        specifier: ^19.2.0
+        version: 19.3.3
+      '@types/react-dom':
+        specifier: ^19.2.0
+        version: 19.3.0(@types/react@19.3.3)
+      '@vitejs/plugin-react':
+        specifier: ^6.2.0
+        version: 6.3.1(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@22.20.8)(jiti@2.7.0)(typescript@5.9.3))(oxc-transform-react@0.156.0)
+      concurrently:
+        specifier: ^10.0.3
+        version: 10.1.0
+      laravel-vite-plugin:
+        specifier: ^3.1
+        version: 3.2.1(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@22.20.8)(jiti@2.7.0)(typescript@5.9.3))
+      oxc-transform-react:
+        specifier: ^0.156.0
+        version: 0.156.0
       typescript:
         specifier: ^5.7.2
         version: 5.9.3
       vite:
         specifier: npm:@voidzero-dev/vite-plus-core@8.3.8001
         version: '@voidzero-dev/vite-plus-core@8.3.8001(@types/node@22.20.8)(jiti@2.7.0)(typescript@5.9.3)'
-    devDependencies:
-      '@laravel/vite-plugin-wayfinder':
-        specifier: ^0.1.3
-        version: 0.1.11
-      '@types/node':
-        specifier: ^22.13.5
-        version: 22.20.8
-      oxc-transform-react:
-        specifier: ^0.156.0
-        version: 0.156.0
       vite-plus:
         specifier: 1.8.0
         version: 1.8.0(@types/node@22.20.8)(@vitest/ui@5.1.1)(jiti@2.7.0)(typescript@5.9.3)
