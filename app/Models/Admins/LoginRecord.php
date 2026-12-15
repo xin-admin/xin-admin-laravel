@@ -52,8 +52,6 @@ class LoginRecord extends Model
 
     /**
      * 日志所属用户
-     *
-     * @return BelongsTo
      */
     public function admin(): BelongsTo
     {

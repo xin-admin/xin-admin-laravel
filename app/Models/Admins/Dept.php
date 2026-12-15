@@ -41,8 +41,6 @@ class Dept extends Model
 
     /**
      * 父级部门
-     *
-     * @return BelongsTo
      */
     public function parent(): BelongsTo
     {
@@ -51,8 +49,6 @@ class Dept extends Model
 
     /**
      * 子级部门
-     *
-     * @return HasMany
      */
     public function children(): HasMany
     {
@@ -61,8 +57,6 @@ class Dept extends Model
 
     /**
      * 部门下的用户
-     *
-     * @return HasMany
      */
     public function admins(): HasMany
     {
