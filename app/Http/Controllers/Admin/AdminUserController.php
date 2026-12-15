@@ -32,11 +32,16 @@ class AdminUserController extends Controller
                 'nickname' => 'like',
                 'email' => 'like',
                 'mobile' => 'like',
-                'dept_id' => '=',
                 'status' => '=',
             ],
             quickSearchFields: ['username', 'nickname', 'email', 'mobile'],
         );
+
+        $deptId = $request->integer('dept_id');
+
+        if ($deptId > 0) {
+            $query->whereIn('dept_id', $this->collectDescendantDeptIds($deptId));
+        }
 
         return $this->paginateTable($request, $query);
     }
@@ -142,11 +147,12 @@ class AdminUserController extends Controller
         $depts = Dept::query()
             ->where('status', 0)
             ->orderBy('sort')
-            ->get(['id', 'parent_id', 'name'])
+            ->get(['id', 'parent_id', 'name', 'type'])
             ->map(static fn (Dept $dept): array => [
                 'dept_id' => $dept->id,
                 'parent_id' => $dept->parent_id,
                 'name' => $dept->name,
+                'type' => $dept->type,
             ])
             ->all();
 
@@ -155,5 +161,40 @@ class AdminUserController extends Controller
         return response()->json([
             'data' => $tree,
         ]);
+    }
+
+    /**
+     * 收集指定部门及其全部下级部门 ID
+     *
+     * @return list<int>
+     */
+    protected function collectDescendantDeptIds(int $deptId): array
+    {
+        $allDepts = Dept::query()->get(['id', 'parent_id']);
+        $childrenMap = [];
+
+        foreach ($allDepts as $dept) {
+            $childrenMap[(int) $dept->parent_id][] = (int) $dept->id;
+        }
+
+        $ids = [$deptId];
+        $queue = [$deptId];
+        $visited = [$deptId => true];
+
+        while ($queue !== []) {
+            $current = array_shift($queue);
+
+            foreach ($childrenMap[$current] ?? [] as $childId) {
+                if (isset($visited[$childId])) {
+                    continue;
+                }
+
+                $visited[$childId] = true;
+                $ids[] = $childId;
+                $queue[] = $childId;
+            }
+        }
+
+        return $ids;
     }
 }

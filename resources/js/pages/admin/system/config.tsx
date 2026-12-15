@@ -1,27 +1,25 @@
 import {
-    AppstoreOutlined,
-    CheckCircleOutlined,
-    CodeOutlined,
     CopyOutlined,
     DeleteOutlined,
     EditOutlined,
-    GlobalOutlined,
+    MoreOutlined,
     PictureOutlined,
     PlusOutlined,
     ReloadOutlined,
-    RollbackOutlined,
     SaveOutlined,
     SearchOutlined,
     SettingOutlined,
     UploadOutlined,
 } from '@ant-design/icons';
-import { Head, http, router } from '@inertiajs/react';
+import { Head, router } from '@inertiajs/react';
+import type { MenuProps, UploadProps } from 'antd';
 import {
     App,
-    Badge,
     Button,
+    Card,
     Checkbox,
     Col,
+    Dropdown,
     Empty,
     Flex,
     Form,
@@ -40,7 +38,6 @@ import {
     Tooltip,
     Typography,
     Upload,
-    type UploadProps,
     theme,
 } from 'antd';
 import {
@@ -66,9 +63,7 @@ import {
     update as updateItem,
 } from '@/actions/App/Http/Controllers/Admin/SiteConfigItemController';
 import { upload as uploadSysFile } from '@/actions/App/Http/Controllers/Admin/SysFileController';
-import SiteLogo from '@/components/site-logo';
 import { useAdminAuth } from '@/hooks/use-admin-auth';
-import { useSiteConfig } from '@/hooks/use-site-config';
 import { adminHttp } from '@/lib/admin-http';
 import type {
     ApiResponse,
@@ -80,30 +75,16 @@ import type {
 
 const CONFIG_TYPES: {
     label: string;
-    shortLabel: string;
     value: SiteConfigTypeValue;
 }[] = [
-    { label: '单行文本 (Input)', shortLabel: '文本', value: 'Input' },
-    { label: '多行文本 (TextArea)', shortLabel: '多行文本', value: 'TextArea' },
-    { label: '图片上传 (Image)', shortLabel: '图片', value: 'Image' },
-    {
-        label: '数字输入 (InputNumber)',
-        shortLabel: '数字',
-        value: 'InputNumber',
-    },
-    { label: '开关 (Switch)', shortLabel: '开关', value: 'Switch' },
-    { label: '单选框 (Radio)', shortLabel: '单选', value: 'Radio' },
-    { label: '多选框 (Checkbox)', shortLabel: '多选', value: 'Checkbox' },
+    { label: '单行文本 (Input)', value: 'Input' },
+    { label: '多行文本 (TextArea)', value: 'TextArea' },
+    { label: '图片上传 (Image)', value: 'Image' },
+    { label: '数字输入 (InputNumber)', value: 'InputNumber' },
+    { label: '开关 (Switch)', value: 'Switch' },
+    { label: '单选框 (Radio)', value: 'Radio' },
+    { label: '多选框 (Checkbox)', value: 'Checkbox' },
 ];
-
-const CONFIG_TYPE_LABEL_MAP: Record<SiteConfigTypeValue, string> =
-    CONFIG_TYPES.reduce(
-        (acc, item) => {
-            acc[item.value] = item.shortLabel;
-            return acc;
-        },
-        {} as Record<SiteConfigTypeValue, string>,
-    );
 
 const IMAGE_KEY_HINTS = new Set(['logo', 'favicon', 'icon', 'avatar']);
 
@@ -151,7 +132,7 @@ function ImageConfigInput({
     value = '',
     onChange,
     canUpload = false,
-    placeholder = '请输入图片 URL 或点击右侧上传',
+    placeholder = '请输入图片地址或点击上传',
     disabled = false,
 }: ImageConfigInputProps) {
     const { message } = App.useApp();
@@ -190,20 +171,11 @@ function ImageConfigInput({
             formData.append('file', rawFile);
             formData.append('group_id', '0');
 
-            const response = await http.getClient().request({
-                method: 'post',
-                url: uploadSysFile.url(),
-                data: formData,
-                headers: {
-                    Accept: 'application/json',
-                },
-            });
-
-            const parsed =
-                typeof response.data === 'string'
-                    ? (JSON.parse(response.data) as ApiResponse<SysFileRecord>)
-                    : (response.data as ApiResponse<SysFileRecord>);
-            const uploaded = parsed?.data;
+            const res = await adminHttp.upload<ApiResponse<SysFileRecord>>(
+                uploadSysFile.url(),
+                formData,
+            );
+            const uploaded = res?.data;
             const nextUrl = uploaded?.file_url || uploaded?.preview_url || '';
 
             if (!nextUrl) {
@@ -226,13 +198,13 @@ function ImageConfigInput({
     };
 
     return (
-        <Flex align="center" gap={12} wrap="nowrap">
+        <Flex align="center" gap={8}>
             <div
                 className="flex shrink-0 items-center justify-center overflow-hidden"
                 style={{
-                    width: 52,
-                    height: 52,
-                    borderRadius: token.borderRadius,
+                    width: 32,
+                    height: 32,
+                    borderRadius: token.borderRadiusSM,
                     border: `1px solid ${token.colorBorderSecondary}`,
                     backgroundColor: token.colorFillQuaternary,
                 }}
@@ -240,232 +212,48 @@ function ImageConfigInput({
                 {trimmedValue && !imageError ? (
                     <Image
                         src={trimmedValue}
-                        alt="预览"
-                        width={44}
-                        height={44}
+                        alt="图片"
+                        width={28}
+                        height={28}
                         style={{ objectFit: 'contain', display: 'block' }}
                         onError={() => setImageError(true)}
                     />
                 ) : (
                     <PictureOutlined
                         style={{
-                            fontSize: 20,
+                            fontSize: 14,
                             color: token.colorTextQuaternary,
                         }}
                     />
                 )}
             </div>
 
-            <Flex vertical gap={6} className="min-w-0 flex-1">
-                <Flex gap={8} wrap>
-                    <Input
-                        value={value}
-                        onChange={(e) => onChange?.(e.target.value)}
-                        allowClear
+            <Input
+                value={value}
+                onChange={(e) => onChange?.(e.target.value)}
+                allowClear
+                disabled={disabled}
+                placeholder={placeholder}
+                className="min-w-0 flex-1"
+            />
+
+            {canUpload && (
+                <Upload
+                    accept="image/*"
+                    showUploadList={false}
+                    disabled={disabled || uploading}
+                    customRequest={handleUpload}
+                >
+                    <Button
+                        icon={<UploadOutlined />}
+                        loading={uploading}
                         disabled={disabled}
-                        placeholder={placeholder}
-                        className="min-w-52 flex-1"
-                    />
-                    {canUpload && (
-                        <Upload
-                            accept="image/*"
-                            showUploadList={false}
-                            disabled={disabled || uploading}
-                            customRequest={handleUpload}
-                        >
-                            <Button
-                                icon={<UploadOutlined />}
-                                loading={uploading}
-                                disabled={disabled}
-                            >
-                                上传图片
-                            </Button>
-                        </Upload>
-                    )}
-                </Flex>
-                <Typography.Text type="secondary" className="text-xs">
-                    支持 PNG / SVG / ICO / JPG / WebP，建议使用方形透明底图标
-                </Typography.Text>
-            </Flex>
+                    >
+                        上传
+                    </Button>
+                </Upload>
+            )}
         </Flex>
-    );
-}
-
-type WebBrandPreviewProps = {
-    title: string;
-    logo: string;
-    subtitle: string;
-    describe: string;
-    isDirty: boolean;
-};
-
-function WebBrandPreview({
-    title,
-    logo,
-    subtitle,
-    describe,
-    isDirty,
-}: WebBrandPreviewProps) {
-    const { token } = theme.useToken();
-    const displayTitle = title.trim() || '未设置网站标题';
-    const displaySubtitle = subtitle.trim() || '未设置网站副标题';
-    const displayDescribe =
-        describe.trim() && describe.trim() !== '没有描述'
-            ? describe.trim()
-            : '站点描述将显示在欢迎首页与搜索引擎结果摘要中。';
-
-    return (
-        <div
-            className="mb-5 p-4"
-            style={{
-                borderRadius: token.borderRadiusLG,
-                border: `1px solid ${token.colorBorderSecondary}`,
-                backgroundColor: token.colorFillQuaternary,
-            }}
-        >
-            <Flex
-                justify="space-between"
-                align="center"
-                gap={8}
-                wrap
-                className="mb-3"
-            >
-                <Flex align="center" gap={8}>
-                    <GlobalOutlined style={{ color: token.colorPrimary }} />
-                    <Typography.Text strong className="text-[13px]">
-                        网站标识实时预览
-                    </Typography.Text>
-                    <Typography.Text type="secondary" className="text-xs">
-                        保存后将自动同步至管理后台、登录页、前台及浏览器标签
-                    </Typography.Text>
-                </Flex>
-                <Tag
-                    variant="filled"
-                    color={isDirty ? 'warning' : 'success'}
-                    style={{ marginInlineEnd: 0 }}
-                >
-                    {isDirty ? '预览未保存修改' : '已与全站同步'}
-                </Tag>
-            </Flex>
-
-            <div className="grid grid-cols-1 gap-3 xl:grid-cols-2">
-                {/* 浏览器标签与导航栏预览 */}
-                <div
-                    className="overflow-hidden"
-                    style={{
-                        borderRadius: token.borderRadius,
-                        border: `1px solid ${token.colorBorderSecondary}`,
-                        backgroundColor: token.colorBgContainer,
-                    }}
-                >
-                    <div
-                        className="flex items-center gap-2 border-b px-3 py-2"
-                        style={{
-                            borderColor: token.colorBorderSecondary,
-                            backgroundColor: token.colorFillAlter,
-                        }}
-                    >
-                        <span className="flex items-center gap-1">
-                            <span className="h-2 w-2 rounded-full bg-red-400/80" />
-                            <span className="h-2 w-2 rounded-full bg-amber-400/80" />
-                            <span className="h-2 w-2 rounded-full bg-emerald-400/80" />
-                        </span>
-                        <div
-                            className="flex max-w-52 items-center gap-1.5 px-2.5 py-0.5 text-xs"
-                            style={{
-                                borderRadius: token.borderRadiusSM,
-                                backgroundColor: token.colorBgContainer,
-                                border: `1px solid ${token.colorBorderSecondary}`,
-                            }}
-                        >
-                            <SiteLogo
-                                src={logo}
-                                alt={displayTitle}
-                                size={14}
-                                style={{ borderRadius: 3 }}
-                            />
-                            <span className="truncate font-medium">
-                                站点设置 - {displayTitle}
-                            </span>
-                        </div>
-                    </div>
-
-                    <div className="flex items-center justify-between px-4 py-3">
-                        <Flex align="center" gap={10} className="min-w-0">
-                            <SiteLogo
-                                src={logo}
-                                alt={displayTitle}
-                                size={28}
-                                style={{ borderRadius: 6 }}
-                            />
-                            <div className="min-w-0">
-                                <div className="truncate text-sm font-semibold">
-                                    {displayTitle}
-                                </div>
-                                <Typography.Text
-                                    type="secondary"
-                                    className="block truncate text-xs"
-                                >
-                                    {displaySubtitle}
-                                </Typography.Text>
-                            </div>
-                        </Flex>
-                        <Tag
-                            variant="filled"
-                            color="blue"
-                            style={{ marginInlineEnd: 0 }}
-                        >
-                            导航栏标识
-                        </Tag>
-                    </div>
-                </div>
-
-                {/* 首页摘要与页脚预览 */}
-                <div
-                    className="flex flex-col justify-between p-3.5"
-                    style={{
-                        borderRadius: token.borderRadius,
-                        border: `1px solid ${token.colorBorderSecondary}`,
-                        backgroundColor: token.colorBgContainer,
-                    }}
-                >
-                    <div>
-                        <Flex align="center" gap={8} className="mb-1">
-                            <Typography.Text strong className="text-sm">
-                                欢迎使用 {displayTitle}
-                            </Typography.Text>
-                            {subtitle.trim() && (
-                                <Tag
-                                    variant="filled"
-                                    color="processing"
-                                    style={{
-                                        marginInlineEnd: 0,
-                                        fontSize: 11,
-                                    }}
-                                >
-                                    {subtitle.trim()}
-                                </Tag>
-                            )}
-                        </Flex>
-                        <Typography.Paragraph
-                            type="secondary"
-                            ellipsis={{ rows: 2 }}
-                            className="mb-2! text-xs"
-                        >
-                            {displayDescribe}
-                        </Typography.Paragraph>
-                    </div>
-                    <Typography.Text
-                        type="secondary"
-                        className="border-t pt-2 text-[11px]"
-                        style={{ borderColor: token.colorBorderSecondary }}
-                    >
-                        © {new Date().getFullYear()} {displayTitle}
-                        {subtitle.trim() ? ` · ${subtitle.trim()}` : ''}
-                    </Typography.Text>
-                </div>
-            </div>
-        </div>
     );
 }
 
@@ -473,7 +261,6 @@ export default function AdminSiteConfigsPage() {
     const { message, modal } = App.useApp();
     const { token } = theme.useToken();
     const { can } = useAdminAuth();
-    const currentSiteConfig = useSiteConfig();
 
     const [groups, setGroups] = useState<SiteConfigGroupRecord[]>([]);
     const [groupsLoading, setGroupsLoading] = useState(false);
@@ -482,16 +269,12 @@ export default function AdminSiteConfigsPage() {
 
     const [items, setItems] = useState<SiteConfigItemRecord[]>([]);
     const [itemsLoading, setItemsLoading] = useState(false);
-    const [itemKeyword, setItemKeyword] = useState('');
     const [savingAll, setSavingAll] = useState(false);
     const [refreshingCache, setRefreshingCache] = useState(false);
     const [isDirty, setIsDirty] = useState(false);
 
     const initialValuesRef = useRef<Record<string, unknown>>({});
     const [valuesForm] = Form.useForm();
-    const watchedValues = Form.useWatch([], valuesForm) as
-        | Record<string, unknown>
-        | undefined;
 
     const [groupModalOpen, setGroupModalOpen] = useState(false);
     const [editingGroup, setEditingGroup] =
@@ -509,6 +292,14 @@ export default function AdminSiteConfigsPage() {
         | SiteConfigTypeValue
         | undefined;
 
+    const cardHeaderStyle = useMemo(
+        () => ({
+            backgroundColor: token.colorFillAlter,
+            borderBottom: `1px solid ${token.colorBorderSecondary}`,
+        }),
+        [token.colorFillAlter, token.colorBorderSecondary],
+    );
+
     const activeGroup = useMemo(
         () => groups.find((g) => g.id === activeGroupId) ?? null,
         [groups, activeGroupId],
@@ -522,61 +313,9 @@ export default function AdminSiteConfigsPage() {
         return groups.filter(
             (group) =>
                 group.title.toLowerCase().includes(kw) ||
-                group.key.toLowerCase().includes(kw) ||
-                (group.remark ?? '').toLowerCase().includes(kw),
+                group.key.toLowerCase().includes(kw),
         );
     }, [groups, groupKeyword]);
-
-    const filteredItemIds = useMemo(() => {
-        const kw = itemKeyword.trim().toLowerCase();
-        if (!kw) {
-            return null;
-        }
-        return new Set(
-            items
-                .filter(
-                    (item) =>
-                        item.title.toLowerCase().includes(kw) ||
-                        item.key.toLowerCase().includes(kw) ||
-                        (item.describe ?? '').toLowerCase().includes(kw),
-                )
-                .map((item) => item.id),
-        );
-    }, [items, itemKeyword]);
-
-    const visibleItemCount =
-        filteredItemIds === null ? items.length : filteredItemIds.size;
-
-    const webPreviewData = useMemo(() => {
-        if (activeGroup?.key !== 'web') {
-            return null;
-        }
-
-        const readItemValue = (key: string, fallback: string): string => {
-            const matched = items.find((item) => item.key === key);
-            if (!matched) {
-                return fallback;
-            }
-            const fieldKey = `item_${matched.id}`;
-            const liveValue =
-                watchedValues && fieldKey in watchedValues
-                    ? watchedValues[fieldKey]
-                    : matched.values;
-            return typeof liveValue === 'string'
-                ? liveValue
-                : typeof liveValue === 'number' ||
-                    typeof liveValue === 'boolean'
-                  ? String(liveValue)
-                  : '';
-        };
-
-        return {
-            title: readItemValue('title', currentSiteConfig.title),
-            logo: readItemValue('logo', currentSiteConfig.logo),
-            subtitle: readItemValue('subtitle', currentSiteConfig.subtitle),
-            describe: readItemValue('describe', currentSiteConfig.describe),
-        };
-    }, [activeGroup?.key, items, watchedValues, currentSiteConfig]);
 
     const loadItems = useCallback(
         async (groupId: number) => {
@@ -655,14 +394,13 @@ export default function AdminSiteConfigsPage() {
 
         const switchGroup = () => {
             setActiveGroupId(groupId);
-            setItemKeyword('');
             void loadItems(groupId);
         };
 
         if (isDirty) {
             modal.confirm({
                 title: '当前分组有未保存的更改',
-                content: '切换分组将会放弃当前尚未保存的修改，是否继续？',
+                content: '切换分组将放弃未保存的修改，是否继续？',
                 okText: '放弃并切换',
                 cancelText: '继续编辑',
                 onOk: switchGroup,
@@ -679,14 +417,14 @@ export default function AdminSiteConfigsPage() {
             await navigator.clipboard.writeText(snippet);
             message.success(`已复制：${snippet}`);
         } catch {
-            message.error('复制失败，请手动复制');
+            message.error('复制失败');
         }
     };
 
     const handleResetValues = () => {
         valuesForm.setFieldsValue(initialValuesRef.current);
         setIsDirty(false);
-        message.info('已还原当前分组未保存的修改');
+        message.info('已重置未保存的修改');
     };
 
     const handleSaveGroup = async () => {
@@ -715,15 +453,31 @@ export default function AdminSiteConfigsPage() {
         }
     };
 
-    const handleDeleteGroup = async (id: number) => {
-        try {
-            await adminHttp.del(destroyGroup.url(id));
-            message.success('分组删除成功');
-            void loadGroups(activeGroupId === id ? null : activeGroupId);
-        } catch (error) {
-            message.error(error instanceof Error ? error.message : '删除失败');
-        }
-    };
+    const handleDeleteGroup = useCallback(
+        (group: SiteConfigGroupRecord) => {
+            modal.confirm({
+                title: `确认删除分组「${group.title}」？`,
+                content: '仅当分组下无配置项时才允许删除。',
+                okText: '确认删除',
+                cancelText: '取消',
+                okButtonProps: { danger: true },
+                onOk: async () => {
+                    try {
+                        await adminHttp.del(destroyGroup.url(group.id));
+                        message.success('分组删除成功');
+                        void loadGroups(
+                            activeGroupId === group.id ? null : activeGroupId,
+                        );
+                    } catch (error) {
+                        message.error(
+                            error instanceof Error ? error.message : '删除失败',
+                        );
+                    }
+                },
+            });
+        },
+        [modal, message, loadGroups, activeGroupId],
+    );
 
     const handleSaveItemDef = async () => {
         if (activeGroupId === null) {
@@ -865,7 +619,7 @@ export default function AdminSiteConfigsPage() {
                     placeholder={
                         typeof props.placeholder === 'string'
                             ? props.placeholder
-                            : `请输入 ${item.title} 图片地址或点击上传`
+                            : `请输入${item.title}地址或点击上传`
                     }
                     disabled={Boolean(props.disabled)}
                 />
@@ -884,7 +638,7 @@ export default function AdminSiteConfigsPage() {
             case 'InputNumber':
                 return (
                     <InputNumber
-                        style={{ width: '100%', maxWidth: 280 }}
+                        style={{ width: '100%', maxWidth: 260 }}
                         placeholder={`请输入${item.title}`}
                         {...props}
                     />
@@ -914,119 +668,98 @@ export default function AdminSiteConfigsPage() {
         <>
             <Head title="站点设置" />
 
-            <Flex vertical gap={16}>
-                {/* 页面头部 */}
-                <Flex justify="space-between" align="center" wrap gap={12}>
-                    <div>
-                        <Typography.Title level={4} style={{ margin: 0 }}>
-                            站点设置
-                        </Typography.Title>
-                        <Typography.Text type="secondary">
-                            集中维护网站品牌标识、业务参数与缓存同步
-                        </Typography.Text>
-                    </div>
-
-                    <Space wrap size={8}>
-                        {can('system.config.items.refresh') && (
-                            <Button
-                                icon={<ReloadOutlined />}
-                                loading={refreshingCache}
-                                onClick={() => void handleRefreshCache()}
-                            >
-                                刷新缓存
-                            </Button>
-                        )}
-                        {can('system.config.group.create') && (
-                            <Button
-                                type="primary"
-                                icon={<PlusOutlined />}
-                                onClick={openCreateGroupModal}
-                            >
-                                新增分组
-                            </Button>
-                        )}
-                    </Space>
-                </Flex>
-
-                {/* 双栏站点配置工作区 */}
-                <div
-                    className="flex flex-col overflow-hidden lg:flex-row"
-                    style={{
-                        border: `1px solid ${token.colorBorderSecondary}`,
-                        borderRadius: token.borderRadiusLG,
-                        backgroundColor: token.colorBgContainer,
-                        minHeight: 580,
+            <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
+                {/* 左侧配置分组卡片 */}
+                <Card
+                    size="small"
+                    variant="outlined"
+                    className="w-full shrink-0 lg:w-64"
+                    title={
+                        <Space size={6}>
+                            <SettingOutlined
+                                style={{ color: token.colorPrimary }}
+                            />
+                            <span>配置分组</span>
+                        </Space>
+                    }
+                    extra={
+                        <Space size={2}>
+                            {can('system.config.group.create') && (
+                                <Tooltip title="新建分组">
+                                    <Button
+                                        type="text"
+                                        size="small"
+                                        icon={<PlusOutlined />}
+                                        onClick={openCreateGroupModal}
+                                    />
+                                </Tooltip>
+                            )}
+                            <Tooltip title="刷新分组">
+                                <Button
+                                    type="text"
+                                    size="small"
+                                    icon={<ReloadOutlined />}
+                                    onClick={() =>
+                                        void loadGroups(activeGroupId)
+                                    }
+                                />
+                            </Tooltip>
+                        </Space>
+                    }
+                    styles={{
+                        header: cardHeaderStyle,
+                        body: { padding: 12 },
                     }}
                 >
-                    {/* 左侧配置分组目录栏 */}
-                    <aside
-                        className="flex w-full shrink-0 flex-col border-b lg:w-68 lg:border-r lg:border-b-0 xl:w-72"
-                        style={{
-                            borderColor: token.colorBorderSecondary,
-                            backgroundColor: token.colorFillQuaternary,
-                        }}
-                    >
-                        <div
-                            className="flex items-center justify-between border-b px-4 py-3"
-                            style={{ borderColor: token.colorBorderSecondary }}
-                        >
-                            <Flex align="center" gap={8}>
-                                <Typography.Text strong className="text-[13px]">
-                                    配置分组
-                                </Typography.Text>
-                                <Tag
-                                    variant="filled"
-                                    style={{
-                                        marginInlineEnd: 0,
-                                        fontSize: 11,
-                                    }}
-                                >
-                                    {groups.length}
-                                </Tag>
-                            </Flex>
-                            {can('system.config.group.create') && (
-                                <Button
-                                    type="link"
-                                    size="small"
-                                    icon={<PlusOutlined />}
-                                    style={{ paddingInline: 4 }}
-                                    onClick={openCreateGroupModal}
-                                >
-                                    新建
-                                </Button>
-                            )}
-                        </div>
+                    <Flex vertical gap={10}>
+                        <Input
+                            allowClear
+                            placeholder="请输入分组名称或标识"
+                            prefix={
+                                <SearchOutlined
+                                    style={{ color: token.colorTextQuaternary }}
+                                />
+                            }
+                            value={groupKeyword}
+                            onChange={(e) => setGroupKeyword(e.target.value)}
+                        />
 
-                        <div className="p-3 pb-2">
-                            <Input
-                                allowClear
-                                size="small"
-                                placeholder="搜索分组名称或标识..."
-                                prefix={
-                                    <SearchOutlined
-                                        style={{
-                                            color: token.colorTextQuaternary,
-                                        }}
-                                    />
-                                }
-                                value={groupKeyword}
-                                onChange={(e) =>
-                                    setGroupKeyword(e.target.value)
-                                }
-                            />
-                        </div>
-
-                        <div className="flex-1 overflow-y-auto px-2.5 pb-3">
+                        <div className="max-h-[600px] min-h-48 overflow-y-auto">
                             {groupsLoading && groups.length === 0 ? (
-                                <div className="px-2 py-3">
-                                    <Skeleton active paragraph={{ rows: 4 }} />
-                                </div>
+                                <Skeleton active paragraph={{ rows: 4 }} />
                             ) : filteredGroups.length > 0 ? (
                                 <Flex vertical gap={4}>
                                     {filteredGroups.map((group) => {
                                         const isActive =
                                             group.id === activeGroupId;
-                                        const isWebGroup = group.key === 'web';
+                                        const groupMenuItems: NonNullable<
+                                            MenuProps['items']
+                                        > = [];
+
+                                        if (can('system.config.group.update')) {
+                                            groupMenuItems.push({
+                                                key: 'edit',
+                                                label: '编辑分组',
+                                                icon: <EditOutlined />,
+                                                onClick: () => {
+                                                    setEditingGroup(group);
+                                                    groupForm.setFieldsValue(
+                                                        group,
+                                                    );
+                                                    setGroupModalOpen(true);
+                                                },
+                                            });
+                                        }
+                                        if (can('system.config.group.delete')) {
+                                            groupMenuItems.push({
+                                                key: 'delete',
+                                                label: '删除分组',
+                                                icon: <DeleteOutlined />,
+                                                danger: true,
+                                                onClick: () =>
+                                                    handleDeleteGroup(group),
+                                            });
+                                        }
 
                                         return (
                                             <div
@@ -1047,156 +780,75 @@ export default function AdminSiteConfigsPage() {
                                                         );
                                                     }
                                                 }}
-                                                className="group flex cursor-pointer items-center justify-between gap-2 px-2.5 py-2.5 transition-colors"
+                                                className="group flex cursor-pointer items-center justify-between gap-2 px-3 py-2 transition-colors"
                                                 style={{
                                                     borderRadius:
-                                                        token.borderRadius,
+                                                        token.borderRadiusSM,
                                                     backgroundColor: isActive
                                                         ? token.colorPrimaryBg
                                                         : 'transparent',
-                                                    border: `1px solid ${
+                                                    borderLeft: `3px solid ${
                                                         isActive
-                                                            ? token.colorPrimaryBorder
+                                                            ? token.colorPrimary
                                                             : 'transparent'
                                                     }`,
                                                 }}
                                             >
-                                                <Flex
-                                                    align="center"
-                                                    gap={10}
-                                                    className="min-w-0 flex-1"
-                                                >
+                                                <div className="min-w-0 flex-1">
                                                     <div
-                                                        className="flex h-8 w-8 shrink-0 items-center justify-center"
+                                                        className="truncate text-[13px]"
                                                         style={{
-                                                            borderRadius:
-                                                                token.borderRadiusSM,
-                                                            backgroundColor:
-                                                                isActive
-                                                                    ? token.colorPrimary
-                                                                    : token.colorBgContainer,
+                                                            fontWeight: isActive
+                                                                ? 600
+                                                                : 400,
                                                             color: isActive
-                                                                ? token.colorTextLightSolid
-                                                                : token.colorTextSecondary,
-                                                            border: isActive
-                                                                ? 'none'
-                                                                : `1px solid ${token.colorBorderSecondary}`,
+                                                                ? token.colorPrimary
+                                                                : token.colorText,
                                                         }}
                                                     >
-                                                        {isWebGroup ? (
-                                                            <GlobalOutlined />
-                                                        ) : (
-                                                            <AppstoreOutlined />
-                                                        )}
+                                                        {group.title}
                                                     </div>
+                                                    <div
+                                                        className="truncate font-mono text-xs"
+                                                        style={{
+                                                            color: token.colorTextTertiary,
+                                                        }}
+                                                    >
+                                                        {group.key}
+                                                    </div>
+                                                </div>
 
-                                                    <div className="min-w-0 flex-1">
-                                                        <Flex
-                                                            align="center"
-                                                            gap={6}
-                                                        >
-                                                            <span
-                                                                className="truncate text-[13px] font-medium"
-                                                                style={{
-                                                                    color: isActive
-                                                                        ? token.colorPrimaryText
-                                                                        : token.colorText,
-                                                                }}
-                                                            >
-                                                                {group.title}
-                                                            </span>
-                                                            {typeof group.configs_count ===
-                                                                'number' && (
-                                                                <span
-                                                                    className="shrink-0 rounded-full px-1.5 py-0 text-[11px]"
-                                                                    style={{
-                                                                        backgroundColor:
-                                                                            isActive
-                                                                                ? token.colorBgContainer
-                                                                                : token.colorFillSecondary,
-                                                                        color: token.colorTextSecondary,
-                                                                    }}
-                                                                >
-                                                                    {
-                                                                        group.configs_count
-                                                                    }
-                                                                </span>
-                                                            )}
-                                                        </Flex>
-                                                        <div
-                                                            className="truncate font-mono text-[11px]"
-                                                            style={{
-                                                                color: token.colorTextTertiary,
+                                                {groupMenuItems.length > 0 && (
+                                                    <span
+                                                        className="shrink-0 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100"
+                                                        onClick={(e) =>
+                                                            e.stopPropagation()
+                                                        }
+                                                    >
+                                                        <Dropdown
+                                                            trigger={['click']}
+                                                            placement="bottomRight"
+                                                            menu={{
+                                                                items: groupMenuItems,
                                                             }}
                                                         >
-                                                            {group.key}
-                                                            {group.remark
-                                                                ? ` · ${group.remark}`
-                                                                : ''}
-                                                        </div>
-                                                    </div>
-                                                </Flex>
-
-                                                <Space
-                                                    size={2}
-                                                    className={`shrink-0 transition-opacity ${
-                                                        isActive
-                                                            ? 'opacity-100'
-                                                            : 'opacity-0 group-hover:opacity-100'
-                                                    }`}
-                                                    onClick={(e) =>
-                                                        e.stopPropagation()
-                                                    }
-                                                >
-                                                    {can(
-                                                        'system.config.group.update',
-                                                    ) && (
-                                                        <Tooltip title="编辑分组">
                                                             <Button
                                                                 type="text"
                                                                 size="small"
+                                                                aria-label="分组操作"
                                                                 icon={
-                                                                    <EditOutlined />
+                                                                    <MoreOutlined />
                                                                 }
-                                                                onClick={() => {
-                                                                    setEditingGroup(
-                                                                        group,
-                                                                    );
-                                                                    groupForm.setFieldsValue(
-                                                                        group,
-                                                                    );
-                                                                    setGroupModalOpen(
-                                                                        true,
-                                                                    );
+                                                                style={{
+                                                                    width: 22,
+                                                                    height: 22,
+                                                                    padding: 0,
+                                                                    color: token.colorTextSecondary,
                                                                 }}
                                                             />
-                                                        </Tooltip>
-                                                    )}
-                                                    {can(
-                                                        'system.config.group.delete',
-                                                    ) && (
-                                                        <Popconfirm
-                                                            title="确认删除该配置分组？"
-                                                            description="仅当分组下无配置项时才允许删除。"
-                                                            onConfirm={() =>
-                                                                void handleDeleteGroup(
-                                                                    group.id,
-                                                                )
-                                                            }
-                                                        >
-                                                            <Tooltip title="删除分组">
-                                                                <Button
-                                                                    type="text"
-                                                                    size="small"
-                                                                    danger
-                                                                    icon={
-                                                                        <DeleteOutlined />
-                                                                    }
-                                                                />
-                                                            </Tooltip>
-                                                        </Popconfirm>
-                                                    )}
-                                                </Space>
+                                                        </Dropdown>
+                                                    </span>
+                                                )}
                                             </div>
                                         );
                                     })}
@@ -1204,119 +856,243 @@ export default function AdminSiteConfigsPage() {
                             ) : (
                                 <Empty
                                     image={Empty.PRESENTED_IMAGE_SIMPLE}
-                                    description={
-                                        groupKeyword
-                                            ? '未找到匹配分组'
-                                            : '暂无配置分组'
-                                    }
+                                    description="暂无配置分组"
                                 />
                             )}
                         </div>
-                    </aside>
+                    </Flex>
+                </Card>
 
-                    {/* 右侧配置项编辑工作区 */}
-                    <section className="flex min-w-0 flex-1 flex-col">
-                        {/* 工作区顶部栏 */}
-                        <div
-                            className="flex flex-wrap items-center justify-between gap-3 border-b px-5 py-3.5"
-                            style={{ borderColor: token.colorBorderSecondary }}
-                        >
-                            <div className="min-w-0">
-                                <Flex align="center" gap={8} wrap>
-                                    {activeGroup?.key === 'web' ? (
-                                        <GlobalOutlined
-                                            style={{
-                                                color: token.colorPrimary,
-                                                fontSize: 16,
-                                            }}
-                                        />
-                                    ) : (
-                                        <SettingOutlined
-                                            style={{
-                                                color: token.colorPrimary,
-                                                fontSize: 16,
-                                            }}
-                                        />
-                                    )}
-                                    <Typography.Title
-                                        level={5}
-                                        style={{ margin: 0 }}
-                                    >
-                                        {activeGroup?.title ?? '配置项管理'}
-                                    </Typography.Title>
-                                    {activeGroup && (
-                                        <>
-                                            <Tag
-                                                variant="filled"
-                                                style={{
-                                                    marginInlineEnd: 0,
-                                                    fontFamily: 'monospace',
-                                                }}
-                                            >
-                                                {activeGroup.key}
-                                            </Tag>
-                                            <Tag
-                                                variant="filled"
-                                                style={{ marginInlineEnd: 0 }}
-                                            >
-                                                共 {items.length} 项
-                                            </Tag>
-                                            {isDirty && (
-                                                <Badge
-                                                    status="warning"
-                                                    text={
-                                                        <Typography.Text
-                                                            type="warning"
-                                                            className="text-xs"
-                                                        >
-                                                            有未保存更改
-                                                        </Typography.Text>
-                                                    }
-                                                />
-                                            )}
-                                        </>
-                                    )}
-                                </Flex>
-                                {activeGroup?.remark && (
-                                    <Typography.Text
-                                        type="secondary"
-                                        className="mt-0.5 block text-xs"
-                                    >
-                                        {activeGroup.remark}
-                                    </Typography.Text>
-                                )}
-                            </div>
-
+                {/* 右侧配置表单卡片 */}
+                <Card
+                    size="small"
+                    variant="outlined"
+                    className="min-w-0 flex-1"
+                    title={
+                        <Space size={8} wrap>
+                            <span>{activeGroup?.title ?? '参数配置'}</span>
                             {activeGroup && (
-                                <Space wrap size={8}>
-                                    {items.length > 3 && (
-                                        <Input
-                                            allowClear
-                                            placeholder="筛选配置项..."
-                                            prefix={
-                                                <SearchOutlined
-                                                    style={{
-                                                        color: token.colorTextQuaternary,
-                                                    }}
-                                                />
-                                            }
-                                            style={{ width: 180 }}
-                                            value={itemKeyword}
-                                            onChange={(e) =>
-                                                setItemKeyword(e.target.value)
-                                            }
-                                        />
-                                    )}
-                                    {can('system.config.items.create') && (
-                                        <Button
-                                            icon={<PlusOutlined />}
-                                            onClick={openCreateItemModal}
-                                        >
-                                            新增配置项
-                                        </Button>
-                                    )}
-                                    {can('system.config.items.save') &&
-                                        items.length > 0 && (
+                                <Tag
+                                    style={{
+                                        marginInlineEnd: 0,
+                                        fontFamily: 'monospace',
+                                        fontWeight: 400,
+                                    }}
+                                >
+                                    {activeGroup.key}
+                                </Tag>
+                            )}
+                            {activeGroup?.remark && (
+                                <Typography.Text
+                                    type="secondary"
+                                    className="text-xs font-normal"
+                                >
+                                    {activeGroup.remark}
+                                </Typography.Text>
+                            )}
+                        </Space>
+                    }
+                    extra={
+                        <Space size={8}>
+                            {can('system.config.items.refresh') && (
+                                <Button
+                                    size="small"
+                                    icon={<ReloadOutlined />}
+                                    loading={refreshingCache}
+                                    onClick={() => void handleRefreshCache()}
+                                >
+                                    刷新缓存
+                                </Button>
+                            )}
+                            {activeGroup &&
+                                can('system.config.items.create') && (
+                                    <Button
+                                        size="small"
+                                        type="primary"
+                                        icon={<PlusOutlined />}
+                                        onClick={openCreateItemModal}
+                                    >
+                                        新增配置项
+                                    </Button>
+                                )}
+                        </Space>
+                    }
+                    styles={{
+                        header: cardHeaderStyle,
+                        body: { padding: '20px 24px' },
+                    }}
+                >
+                    {itemsLoading ? (
+                        <Flex vertical gap={16} className="max-w-3xl">
+                            <Skeleton active paragraph={{ rows: 2 }} />
+                            <Skeleton active paragraph={{ rows: 2 }} />
+                            <Skeleton active paragraph={{ rows: 2 }} />
+                        </Flex>
+                    ) : !activeGroup ? (
+                        <div className="py-16">
+                            <Empty
+                                image={Empty.PRESENTED_IMAGE_SIMPLE}
+                                description="请先在左侧选择或创建一个配置分组"
+                            />
+                        </div>
+                    ) : items.length === 0 ? (
+                        <div className="py-16">
+                            <Empty
+                                image={Empty.PRESENTED_IMAGE_SIMPLE}
+                                description="当前分组暂无配置项"
+                            />
+                        </div>
+                    ) : (
+                        <Form
+                            form={valuesForm}
+                            labelCol={{
+                                xs: { span: 24 },
+                                sm: { flex: '130px' },
+                            }}
+                            wrapperCol={{ xs: { span: 24 }, sm: { flex: 1 } }}
+                            className="max-w-3xl"
+                            onValuesChange={() => setIsDirty(true)}
+                        >
+                            {items.map((item) => {
+                                const configPath = `${activeGroup.key}.${item.key}`;
+
+                                return (
+                                    <Form.Item
+                                        key={item.id}
+                                        label={item.title}
+                                        extra={
+                                            <Space
+                                                size={8}
+                                                wrap
+                                                className="mt-1 text-xs"
+                                            >
+                                                {item.describe && (
+                                                    <span>{item.describe}</span>
+                                                )}
+                                                <Tooltip
+                                                    title={`点击复制：SiteConfigService::get('${configPath}')`}
+                                                >
+                                                    <button
+                                                        type="button"
+                                                        className="inline-flex cursor-pointer items-center gap-1 border-0 bg-transparent p-0 font-mono text-xs hover:underline"
+                                                        style={{
+                                                            color: token.colorTextTertiary,
+                                                        }}
+                                                        onClick={() =>
+                                                            void handleCopySnippet(
+                                                                activeGroup.key,
+                                                                item.key,
+                                                            )
+                                                        }
+                                                    >
+                                                        <span>
+                                                            {configPath}
+                                                        </span>
+                                                        <CopyOutlined
+                                                            style={{
+                                                                fontSize: 11,
+                                                            }}
+                                                        />
+                                                    </button>
+                                                </Tooltip>
+                                            </Space>
+                                        }
+                                    >
+                                        <div className="group flex items-start gap-2">
+                                            <div className="min-w-0 flex-1">
+                                                <Form.Item
+                                                    name={`item_${item.id}`}
+                                                    valuePropName={
+                                                        item.type === 'Switch'
+                                                            ? 'checked'
+                                                            : 'value'
+                                                    }
+                                                    noStyle
+                                                >
+                                                    {renderFieldControl(item)}
+                                                </Form.Item>
+                                            </div>
+
+                                            <Space
+                                                size={2}
+                                                className="shrink-0 opacity-60 transition-opacity group-hover:opacity-100"
+                                            >
+                                                {can(
+                                                    'system.config.items.update',
+                                                ) && (
+                                                    <Tooltip title="编辑配置项">
+                                                        <Button
+                                                            type="text"
+                                                            size="small"
+                                                            icon={
+                                                                <EditOutlined />
+                                                            }
+                                                            onClick={() => {
+                                                                setEditingItem(
+                                                                    item,
+                                                                );
+                                                                itemForm.setFieldsValue(
+                                                                    {
+                                                                        ...item,
+                                                                        values:
+                                                                            typeof item.values ===
+                                                                            'string'
+                                                                                ? item.values
+                                                                                : JSON.stringify(
+                                                                                      item.values ??
+                                                                                          '',
+                                                                                  ),
+                                                                    },
+                                                                );
+                                                                setItemModalOpen(
+                                                                    true,
+                                                                );
+                                                            }}
+                                                        />
+                                                    </Tooltip>
+                                                )}
+                                                {can(
+                                                    'system.config.items.delete',
+                                                ) && (
+                                                    <Popconfirm
+                                                        title="确认删除该配置项？"
+                                                        onConfirm={() =>
+                                                            void handleDeleteItem(
+                                                                item.id,
+                                                            )
+                                                        }
+                                                    >
+                                                        <Tooltip title="删除配置项">
+                                                            <Button
+                                                                type="text"
+                                                                size="small"
+                                                                danger
+                                                                icon={
+                                                                    <DeleteOutlined />
+                                                                }
+                                                            />
+                                                        </Tooltip>
+                                                    </Popconfirm>
+                                                )}
+                                            </Space>
+                                        </div>
+                                    </Form.Item>
+                                );
+                            })}
+
+                            {can('system.config.items.save') && (
+                                <Form.Item
+                                    wrapperCol={{
+                                        xs: { span: 24 },
+                                        sm: { offset: 0, flex: 1 },
+                                    }}
+                                    className="mb-0! border-t pt-4"
+                                    style={{
+                                        borderColor: token.colorBorderSecondary,
+                                    }}
+                                >
+                                    <div className="sm:pl-[130px]">
+                                        <Space size={10}>
                                             <Button
                                                 type="primary"
                                                 icon={<SaveOutlined />}
@@ -1327,328 +1103,21 @@ export default function AdminSiteConfigsPage() {
                                             >
                                                 保存设置
                                             </Button>
-                                        )}
-                                </Space>
-                            )}
-                        </div>
-
-                        {/* 主体表单内容区 */}
-                        <div className="flex-1 overflow-y-auto px-5 py-5">
-                            {itemsLoading ? (
-                                <Flex vertical gap={20}>
-                                    <Skeleton active paragraph={{ rows: 2 }} />
-                                    <Skeleton active paragraph={{ rows: 2 }} />
-                                    <Skeleton active paragraph={{ rows: 2 }} />
-                                </Flex>
-                            ) : !activeGroup ? (
-                                <div className="py-16">
-                                    <Empty description="请先在左侧选择或创建一个配置分组" />
-                                </div>
-                            ) : items.length === 0 ? (
-                                <div className="py-16">
-                                    <Empty description="当前分组暂无配置项">
-                                        {can('system.config.items.create') && (
                                             <Button
-                                                type="primary"
-                                                icon={<PlusOutlined />}
-                                                onClick={openCreateItemModal}
+                                                icon={<ReloadOutlined />}
+                                                disabled={!isDirty || savingAll}
+                                                onClick={handleResetValues}
                                             >
-                                                新增首个配置项
+                                                重置
                                             </Button>
-                                        )}
-                                    </Empty>
-                                </div>
-                            ) : (
-                                <>
-                                    {webPreviewData && (
-                                        <WebBrandPreview
-                                            title={webPreviewData.title}
-                                            logo={webPreviewData.logo}
-                                            subtitle={webPreviewData.subtitle}
-                                            describe={webPreviewData.describe}
-                                            isDirty={isDirty}
-                                        />
-                                    )}
-
-                                    {visibleItemCount === 0 && (
-                                        <div className="py-12">
-                                            <Empty description="未找到匹配的配置项" />
-                                        </div>
-                                    )}
-
-                                    <Form
-                                        form={valuesForm}
-                                        layout="vertical"
-                                        onValuesChange={() => setIsDirty(true)}
-                                        className={
-                                            visibleItemCount === 0
-                                                ? 'hidden'
-                                                : undefined
-                                        }
-                                    >
-                                        <Flex vertical gap={12}>
-                                            {items.map((item) => {
-                                                const isHidden =
-                                                    filteredItemIds !== null &&
-                                                    !filteredItemIds.has(
-                                                        item.id,
-                                                    );
-                                                const configPath = `${activeGroup.key}.${item.key}`;
-                                                const displayType =
-                                                    isImageConfigItem(item)
-                                                        ? '图片'
-                                                        : (CONFIG_TYPE_LABEL_MAP[
-                                                              item.type
-                                                          ] ?? item.type);
-
-                                                return (
-                                                    <div
-                                                        key={item.id}
-                                                        className={`p-4 transition-colors${isHidden ? ' hidden' : ''}`}
-                                                        style={{
-                                                            borderRadius:
-                                                                token.borderRadius,
-                                                            border: `1px solid ${token.colorBorderSecondary}`,
-                                                            backgroundColor:
-                                                                token.colorBgContainer,
-                                                        }}
-                                                    >
-                                                        <Flex
-                                                            justify="space-between"
-                                                            align="flex-start"
-                                                            gap={12}
-                                                            wrap
-                                                            className="mb-2.5"
-                                                        >
-                                                            <div className="min-w-0 flex-1">
-                                                                <Flex
-                                                                    align="center"
-                                                                    gap={8}
-                                                                    wrap
-                                                                >
-                                                                    <Typography.Text
-                                                                        strong
-                                                                        className="text-sm"
-                                                                    >
-                                                                        {
-                                                                            item.title
-                                                                        }
-                                                                    </Typography.Text>
-                                                                    <Tag
-                                                                        variant="filled"
-                                                                        style={{
-                                                                            marginInlineEnd: 0,
-                                                                            fontSize: 11,
-                                                                        }}
-                                                                    >
-                                                                        {
-                                                                            displayType
-                                                                        }
-                                                                    </Tag>
-                                                                </Flex>
-                                                                {item.describe && (
-                                                                    <Typography.Text
-                                                                        type="secondary"
-                                                                        className="mt-1 block text-xs"
-                                                                    >
-                                                                        {
-                                                                            item.describe
-                                                                        }
-                                                                    </Typography.Text>
-                                                                )}
-                                                            </div>
-
-                                                            <Space
-                                                                size={4}
-                                                                className="shrink-0"
-                                                            >
-                                                                <Tooltip
-                                                                    title={`点击复制：SiteConfigService::get('${configPath}')`}
-                                                                >
-                                                                    <Button
-                                                                        type="text"
-                                                                        size="small"
-                                                                        icon={
-                                                                            <CodeOutlined />
-                                                                        }
-                                                                        onClick={() =>
-                                                                            void handleCopySnippet(
-                                                                                activeGroup.key,
-                                                                                item.key,
-                                                                            )
-                                                                        }
-                                                                        style={{
-                                                                            fontFamily:
-                                                                                'monospace',
-                                                                            fontSize: 12,
-                                                                            color: token.colorTextSecondary,
-                                                                        }}
-                                                                    >
-                                                                        {
-                                                                            configPath
-                                                                        }
-                                                                        <CopyOutlined
-                                                                            style={{
-                                                                                fontSize: 11,
-                                                                                marginInlineStart: 4,
-                                                                            }}
-                                                                        />
-                                                                    </Button>
-                                                                </Tooltip>
-
-                                                                {can(
-                                                                    'system.config.items.update',
-                                                                ) && (
-                                                                    <Tooltip title="编辑配置项定义">
-                                                                        <Button
-                                                                            type="text"
-                                                                            size="small"
-                                                                            icon={
-                                                                                <EditOutlined />
-                                                                            }
-                                                                            onClick={() => {
-                                                                                setEditingItem(
-                                                                                    item,
-                                                                                );
-                                                                                itemForm.setFieldsValue(
-                                                                                    {
-                                                                                        ...item,
-                                                                                        values:
-                                                                                            typeof item.values ===
-                                                                                            'string'
-                                                                                                ? item.values
-                                                                                                : JSON.stringify(
-                                                                                                      item.values ??
-                                                                                                          '',
-                                                                                                  ),
-                                                                                    },
-                                                                                );
-                                                                                setItemModalOpen(
-                                                                                    true,
-                                                                                );
-                                                                            }}
-                                                                        />
-                                                                    </Tooltip>
-                                                                )}
-
-                                                                {can(
-                                                                    'system.config.items.delete',
-                                                                ) && (
-                                                                    <Popconfirm
-                                                                        title="确认删除该配置项？"
-                                                                        description="删除后使用该键名读取配置将回退到默认值。"
-                                                                        onConfirm={() =>
-                                                                            void handleDeleteItem(
-                                                                                item.id,
-                                                                            )
-                                                                        }
-                                                                    >
-                                                                        <Tooltip title="删除配置项">
-                                                                            <Button
-                                                                                type="text"
-                                                                                size="small"
-                                                                                danger
-                                                                                icon={
-                                                                                    <DeleteOutlined />
-                                                                                }
-                                                                            />
-                                                                        </Tooltip>
-                                                                    </Popconfirm>
-                                                                )}
-                                                            </Space>
-                                                        </Flex>
-
-                                                        <div className="max-w-2xl">
-                                                            <Form.Item
-                                                                name={`item_${item.id}`}
-                                                                valuePropName={
-                                                                    item.type ===
-                                                                    'Switch'
-                                                                        ? 'checked'
-                                                                        : 'value'
-                                                                }
-                                                                style={{
-                                                                    marginBottom: 0,
-                                                                }}
-                                                            >
-                                                                {renderFieldControl(
-                                                                    item,
-                                                                )}
-                                                            </Form.Item>
-                                                        </div>
-                                                    </div>
-                                                );
-                                            })}
-                                        </Flex>
-                                    </Form>
-                                </>
+                                        </Space>
+                                    </div>
+                                </Form.Item>
                             )}
-                        </div>
-
-                        {/* 底部操作栏 */}
-                        {activeGroup &&
-                            items.length > 0 &&
-                            can('system.config.items.save') && (
-                                <div
-                                    className="flex flex-wrap items-center justify-between gap-3 border-t px-5 py-3"
-                                    style={{
-                                        borderColor: token.colorBorderSecondary,
-                                        backgroundColor:
-                                            token.colorFillQuaternary,
-                                    }}
-                                >
-                                    <Flex align="center" gap={8}>
-                                        {isDirty ? (
-                                            <Badge
-                                                status="warning"
-                                                text={
-                                                    <Typography.Text className="text-xs">
-                                                        检测到未保存的修改，保存后将立即同步全站缓存
-                                                    </Typography.Text>
-                                                }
-                                            />
-                                        ) : (
-                                            <>
-                                                <CheckCircleOutlined
-                                                    style={{
-                                                        color: token.colorSuccess,
-                                                    }}
-                                                />
-                                                <Typography.Text
-                                                    type="secondary"
-                                                    className="text-xs"
-                                                >
-                                                    当前分组共 {items.length}{' '}
-                                                    项配置，已与系统缓存同步
-                                                </Typography.Text>
-                                            </>
-                                        )}
-                                    </Flex>
-
-                                    <Space size={8}>
-                                        <Button
-                                            icon={<RollbackOutlined />}
-                                            disabled={!isDirty || savingAll}
-                                            onClick={handleResetValues}
-                                        >
-                                            重置修改
-                                        </Button>
-                                        <Button
-                                            type="primary"
-                                            icon={<SaveOutlined />}
-                                            loading={savingAll}
-                                            onClick={() =>
-                                                void handleSaveAllValues()
-                                            }
-                                        >
-                                            保存全部设置
-                                        </Button>
-                                    </Space>
-                                </div>
-                            )}
-                    </section>
-                </div>
-            </Flex>
+                        </Form>
+                    )}
+                </Card>
+            </div>
 
             {/* 新增 / 编辑配置分组弹窗 */}
             <Modal
@@ -1659,11 +1128,7 @@ export default function AdminSiteConfigsPage() {
                 onCancel={() => setGroupModalOpen(false)}
                 destroyOnHidden
             >
-                <Form
-                    form={groupForm}
-                    layout="vertical"
-                    style={{ marginTop: 12 }}
-                >
+                <Form form={groupForm} layout="vertical" className="mt-3">
                     <Form.Item
                         name="title"
                         label="分组标题"
@@ -1680,10 +1145,7 @@ export default function AdminSiteConfigsPage() {
                         <Input placeholder="例如：web" />
                     </Form.Item>
                     <Form.Item name="remark" label="分组说明">
-                        <Input.TextArea
-                            rows={3}
-                            placeholder="简要说明该分组下配置项的用途"
-                        />
+                        <Input.TextArea rows={2} placeholder="选填" />
                     </Form.Item>
                 </Form>
             </Modal>
@@ -1692,17 +1154,13 @@ export default function AdminSiteConfigsPage() {
             <Modal
                 title={editingItem ? '编辑配置项' : '新增配置项'}
                 open={itemModalOpen}
-                width={680}
+                width={640}
                 confirmLoading={itemSubmitting}
                 onOk={() => void handleSaveItemDef()}
                 onCancel={() => setItemModalOpen(false)}
                 destroyOnHidden
             >
-                <Form
-                    form={itemForm}
-                    layout="vertical"
-                    style={{ marginTop: 12 }}
-                >
+                <Form form={itemForm} layout="vertical" className="mt-3">
                     <Row gutter={16}>
                         <Col xs={24} sm={12}>
                             <Form.Item
@@ -1739,44 +1197,25 @@ export default function AdminSiteConfigsPage() {
                                 label="控件类型"
                                 rules={[{ required: true }]}
                             >
-                                <Select
-                                    options={CONFIG_TYPES.map((item) => ({
-                                        label: item.label,
-                                        value: item.value,
-                                    }))}
-                                />
+                                <Select options={CONFIG_TYPES} />
                             </Form.Item>
                         </Col>
                         <Col xs={24} sm={12}>
-                            <Form.Item name="sort" label="排序权重">
+                            <Form.Item name="sort" label="排序">
                                 <InputNumber
                                     min={0}
                                     style={{ width: '100%' }}
-                                    placeholder="数值越大越靠前"
                                 />
                             </Form.Item>
                         </Col>
                         <Col span={24}>
-                            <Form.Item
-                                name="values"
-                                label="默认值"
-                                extra={
-                                    watchedItemType === 'Switch'
-                                        ? '开关类型请填写 1（开启）或 0（关闭）'
-                                        : watchedItemType === 'Image'
-                                          ? '可填写默认图片 URL，或在保存后直接上传图片'
-                                          : undefined
-                                }
-                            >
-                                <Input placeholder="可选，配置项初始默认值" />
+                            <Form.Item name="values" label="默认值">
+                                <Input placeholder="可选，配置项默认值" />
                             </Form.Item>
                         </Col>
                         <Col span={24}>
                             <Form.Item name="describe" label="配置说明">
-                                <Input.TextArea
-                                    rows={2}
-                                    placeholder="向管理员说明该配置项的作用与生效范围"
-                                />
+                                <Input.TextArea rows={2} placeholder="选填" />
                             </Form.Item>
                         </Col>
                         {needsOptionsField && (

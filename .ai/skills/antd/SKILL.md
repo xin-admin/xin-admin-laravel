@@ -1,17 +1,17 @@
 ---
 name: antd
 description: >
-  Use when the user's task involves Ant Design (antd) — writing antd components,
-  debugging antd issues, querying antd APIs/props/tokens/demos, migrating between
-  antd versions, or analyzing antd usage in a project. Triggers on antd-related
-  code, imports from 'antd', or explicit antd questions.
+    Use when the user's task involves Ant Design (antd) — writing antd components,
+    debugging antd issues, querying antd APIs/props/tokens/demos, migrating between
+    antd versions, or analyzing antd usage in a project. Triggers on antd-related
+    code, imports from 'antd', or explicit antd questions.
 allowed-tools:
-  - Bash(antd *)
-  - Bash(antd bug*)
-  - Bash(antd bug-cli*)
-  - Bash(antd upgrade*)
-  - Bash(npm install -g @ant-design/cli*)
-  - Bash(which antd)
+    - Bash(antd *)
+    - Bash(antd bug*)
+    - Bash(antd bug-cli*)
+    - Bash(antd upgrade*)
+    - Bash(npm install -g @ant-design/cli*)
+    - Bash(which antd)
 ---
 
 # Ant Design CLI
@@ -27,7 +27,6 @@ which antd || npm install -g @ant-design/cli
 ```
 
 After running any command, if the output contains an "Update available" notice, run `antd upgrade` to update before continuing.
-
 
 **Always use `--format json` for structured output you can parse programmatically.**
 
@@ -242,12 +241,12 @@ If working in an IDE that supports MCP (Claude Desktop, Cursor, etc.), the CLI c
 
 ```json
 {
-  "mcpServers": {
-    "antd": {
-      "command": "antd",
-      "args": ["mcp", "--version", "5.20.0"]
+    "mcpServers": {
+        "antd": {
+            "command": "antd",
+            "args": ["mcp", "--version", "5.20.0"]
+        }
     }
-  }
 }
 ```
 
@@ -255,13 +254,13 @@ This provides 8 tools (`antd_list`, `antd_info`, `antd_doc`, `antd_demo`, `antd_
 
 ## Global Flags
 
-| Flag | Purpose |
-|---|---|
+| Flag                | Purpose                                                                    |
+| ------------------- | -------------------------------------------------------------------------- |
 | `--format <format>` | Output format: `json`, `text`, or `markdown` (agents should prefer `json`) |
-| `--version <v>` | Target a specific antd version (e.g. `5.20.0`) |
-| `--lang zh` | Chinese output (default: `en`) |
-| `--detail` | Include extra fields (description, since, deprecated, FAQ) |
-| `-V, --cli-version` | Print CLI version and exit |
+| `--version <v>`     | Target a specific antd version (e.g. `5.20.0`)                             |
+| `--lang zh`         | Chinese output (default: `en`)                                             |
+| `--detail`          | Include extra fields (description, since, deprecated, FAQ)                 |
+| `-V, --cli-version` | Print CLI version and exit                                                 |
 
 ## Key Rules
 

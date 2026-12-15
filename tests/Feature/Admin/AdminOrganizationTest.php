@@ -156,3 +156,57 @@ test('super admin can manage roles, enum permissions, and admin users', function
         ->deleteJson(route('admin.system.role.destroy', $roleId))
         ->assertOk();
 });
+
+test('admin user list filters by department including descendant departments', function () {
+    $superAdmin = Admin::factory()->create(['id' => 1, 'dept_id' => 0]);
+
+    $rootDept = Dept::query()->create([
+        'parent_id' => 0,
+        'name' => '总公司',
+        'code' => 'ROOT',
+        'type' => 0,
+        'sort' => 0,
+        'status' => 0,
+    ]);
+    $childDept = Dept::query()->create([
+        'parent_id' => $rootDept->id,
+        'name' => '研发部',
+        'code' => 'ROOT-DEV',
+        'type' => 1,
+        'sort' => 1,
+        'status' => 0,
+    ]);
+    $otherDept = Dept::query()->create([
+        'parent_id' => 0,
+        'name' => '分公司',
+        'code' => 'BRANCH',
+        'type' => 0,
+        'sort' => 2,
+        'status' => 0,
+    ]);
+
+    $rootAdmin = Admin::factory()->create(['dept_id' => $rootDept->id]);
+    $childAdmin = Admin::factory()->create(['dept_id' => $childDept->id]);
+    $otherAdmin = Admin::factory()->create(['dept_id' => $otherDept->id]);
+
+    $rootFiltered = $this->actingAs($superAdmin, 'admin')
+        ->getJson(route('admin.system.user.index', ['dept_id' => $rootDept->id]))
+        ->assertOk();
+
+    expect(collect($rootFiltered->json('data'))->pluck('id')->all())
+        ->toEqualCanonicalizing([$rootAdmin->id, $childAdmin->id]);
+
+    $childFiltered = $this->actingAs($superAdmin, 'admin')
+        ->getJson(route('admin.system.user.index', ['dept_id' => $childDept->id]))
+        ->assertOk();
+
+    expect(collect($childFiltered->json('data'))->pluck('id')->all())
+        ->toBe([$childAdmin->id]);
+
+    $otherFiltered = $this->actingAs($superAdmin, 'admin')
+        ->getJson(route('admin.system.user.index', ['dept_id' => $otherDept->id]))
+        ->assertOk();
+
+    expect(collect($otherFiltered->json('data'))->pluck('id')->all())
+        ->toBe([$otherAdmin->id]);
+});

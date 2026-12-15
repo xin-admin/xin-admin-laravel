@@ -13,17 +13,15 @@ export interface BrandColorPreset {
 }
 
 /**
- * XinAdmin V4 精选品牌色板（均经过亮/暗双模式对比度验证）
+ * XinAdmin 品牌色板
  */
 export const BRAND_COLOR_PRESETS: BrandColorPreset[] = [
-    { key: 'indigo', name: '靛蓝', color: '#4f46e5' },
-    { key: 'blue', name: '拂晓蓝', color: '#2563eb' },
+    { key: 'blue', name: '拂晓蓝', color: '#1890ff' },
     { key: 'laravel', name: '朱砂红', color: '#e11d48' },
     { key: 'emerald', name: '翡翠绿', color: '#059669' },
     { key: 'violet', name: '紫罗兰', color: '#7c3aed' },
     { key: 'amber', name: '琥珀橙', color: '#d97706' },
     { key: 'cyan', name: '青碧', color: '#0891b2' },
-    { key: 'zinc', name: '极简黑', color: '#18181b' },
 ];
 
 export const RADIUS_VALUES: Record<RadiusPreset, number> = {
@@ -34,7 +32,7 @@ export const RADIUS_VALUES: Record<RadiusPreset, number> = {
 
 export const DEFAULT_ADMIN_PREFERENCES: AdminPreferences = {
     layout: 'side',
-    primaryColor: '#4f46e5',
+    primaryColor: '#1890ff',
     compact: false,
     radius: 'default',
     showFooter: true,
@@ -44,7 +42,7 @@ const FONT_FAMILY =
     "'Instrument Sans', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif";
 
 /**
- * 根据亮/暗模式与极简偏好推导 XinAdmin V4 完整表面色板与几何约定
+ * 根据亮/暗模式与极简偏好推导完整表面色板与几何约定
  */
 export function resolveXinPalette(
     resolvedAppearance: ResolvedAppearance,
@@ -74,7 +72,7 @@ export function resolveXinPalette(
 }
 
 /**
- * 生成 XinAdmin V4 统一的 Ant Design 6 ThemeConfig
+ * 生成统一的 Ant Design 6 ThemeConfig
  */
 export function buildXinAntdTheme(
     resolvedAppearance: ResolvedAppearance,
@@ -82,12 +80,6 @@ export function buildXinAntdTheme(
     palette: XinThemePalette,
 ): ThemeConfig {
     const isDark = resolvedAppearance === 'dark';
-
-    // 暗黑模式下“极简黑”主色自动提亮为中性亮灰，保证按钮与高亮可读性
-    const effectivePrimary =
-        isDark && preferences.primaryColor.toLowerCase() === '#18181b'
-            ? '#e4e4e7'
-            : preferences.primaryColor;
 
     const algorithms = [
         isDark ? antTheme.darkAlgorithm : antTheme.defaultAlgorithm,
@@ -97,8 +89,8 @@ export function buildXinAntdTheme(
     return {
         algorithm: algorithms,
         token: {
-            colorPrimary: effectivePrimary,
-            colorInfo: effectivePrimary,
+            colorPrimary: preferences.primaryColor,
+            colorInfo: preferences.primaryColor,
             colorSuccess: '#10b981',
             colorWarning: '#f59e0b',
             colorError: '#ef4444',

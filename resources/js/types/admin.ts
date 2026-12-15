@@ -51,6 +51,7 @@ export type DeptOptionNode = {
     dept_id: number;
     parent_id: number;
     name: string;
+    type?: number;
     children?: DeptOptionNode[];
 };
 

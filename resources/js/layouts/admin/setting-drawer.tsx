@@ -291,11 +291,6 @@ const SettingDrawer: React.FC = () => {
         setSettingOpen,
     } = useAdminLayout();
 
-    const primaryCheckColor =
-        palette.isDark && token.colorPrimary.toLowerCase() === '#e4e4e7'
-            ? '#09090b'
-            : '#ffffff';
-
     return (
         <Drawer
             title="外观与布局"
@@ -421,7 +416,7 @@ const SettingDrawer: React.FC = () => {
                                                         ? {
                                                               backgroundColor:
                                                                   token.colorPrimary,
-                                                              color: primaryCheckColor,
+                                                              color: '#ffffff',
                                                           }
                                                         : {
                                                               border: `1.5px solid ${palette.borderColor}`,

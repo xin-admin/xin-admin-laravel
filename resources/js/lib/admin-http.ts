@@ -47,7 +47,10 @@ function extractErrorMessage(payload: unknown, fallback: string): string {
             }
         }
 
-        if (typeof record.message === 'string' && record.message.trim() !== '') {
+        if (
+            typeof record.message === 'string' &&
+            record.message.trim() !== ''
+        ) {
             return record.message;
         }
     }

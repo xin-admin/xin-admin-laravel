@@ -1,5 +1,5 @@
 import { Breadcrumb, type BreadcrumbProps } from 'antd';
-import { useEffect, useMemo, useState } from 'react';
+import { useState } from 'react';
 import { HomeOutlined } from '@ant-design/icons';
 
 const defaultBreadcrumb: BreadcrumbProps['items'] = [
@@ -9,7 +9,7 @@ const defaultBreadcrumb: BreadcrumbProps['items'] = [
 ];
 
 const BreadcrumbRender = () => {
-    const [breadcrumbItems, setBreadcrumbItems] =
+    const [breadcrumbItems, _] =
         useState<BreadcrumbProps['items']>(defaultBreadcrumb);
 
     return <Breadcrumb items={breadcrumbItems} />;
