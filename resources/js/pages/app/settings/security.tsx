@@ -1,14 +1,14 @@
-import {Form, Head} from '@inertiajs/react';
-import type {InputRef} from 'antd';
-import {Button, Divider, Flex, Form as AntdForm} from 'antd';
-import {useRef} from 'react';
+import { Form, Head } from '@inertiajs/react';
+import type { InputRef } from 'antd';
+import { Button, Divider, Flex, Form as AntdForm } from 'antd';
+import { useRef } from 'react';
 import SecurityController from '@/actions/App/Http/Controllers/Settings/SecurityController';
 import Heading from '@/components/heading';
 import PasswordInput from '@/components/password-input';
-import {edit} from '@/routes/security';
-import type {Props as ManagePasskeysProps} from '@/components/manage-passkeys';
+import { edit } from '@/routes/security';
+import type { Props as ManagePasskeysProps } from '@/components/manage-passkeys';
 import ManagePasskeys from '@/components/manage-passkeys';
-import type {Props as ManageTwoFactorProps} from '@/components/manage-two-factor';
+import type { Props as ManageTwoFactorProps } from '@/components/manage-two-factor';
 import ManageTwoFactor from '@/components/manage-two-factor';
 
 // oxfmt-ignore
@@ -27,8 +27,8 @@ export default function Security(props: Props) {
 
             <h1 className="sr-only">安全设置</h1>
 
-          <Flex vertical gap={24}>
-            <Flex vertical gap={16}>
+            <Flex vertical gap={24}>
+                <Flex vertical gap={16}>
                     <Heading
                         variant="small"
                         title="修改密码"
@@ -57,9 +57,9 @@ export default function Security(props: Props) {
                         }}
                     >
                         {({ errors, processing }) => (
-                          <Flex vertical gap={16} style={{maxWidth: 480}}>
+                            <Flex vertical gap={16} style={{ maxWidth: 480 }}>
                                 <AntdForm.Item
-                                  layout="vertical"
+                                    layout="vertical"
                                     label="当前密码"
                                     htmlFor="current_password"
                                     required
@@ -81,7 +81,7 @@ export default function Security(props: Props) {
                                 </AntdForm.Item>
 
                                 <AntdForm.Item
-                                  layout="vertical"
+                                    layout="vertical"
                                     label="新密码"
                                     htmlFor="password"
                                     required
@@ -102,7 +102,7 @@ export default function Security(props: Props) {
                                 </AntdForm.Item>
 
                                 <AntdForm.Item
-                                  layout="vertical"
+                                    layout="vertical"
                                     label="确认密码"
                                     htmlFor="password_confirmation"
                                     required
@@ -138,7 +138,7 @@ export default function Security(props: Props) {
                     </Form>
                 </Flex>
 
-            {props.canManageTwoFactor && <Divider style={{margin: 0}}/>}
+                {props.canManageTwoFactor && <Divider style={{ margin: 0 }} />}
 
                 <ManageTwoFactor
                     canManageTwoFactor={props.canManageTwoFactor}
@@ -146,7 +146,7 @@ export default function Security(props: Props) {
                     twoFactorEnabled={props.twoFactorEnabled}
                 />
 
-            {props.canManagePasskeys && <Divider style={{margin: 0}}/>}
+                {props.canManagePasskeys && <Divider style={{ margin: 0 }} />}
 
                 <ManagePasskeys
                     canManagePasskeys={props.canManagePasskeys}

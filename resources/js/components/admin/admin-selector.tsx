@@ -1,11 +1,21 @@
-import {SearchOutlined, UserOutlined} from '@ant-design/icons';
-import {Avatar, Flex, Input, Modal, Select, Space, Table, type TableColumnsType, Tag,} from 'antd';
-import React, {useCallback, useEffect, useMemo, useState} from 'react';
-import {index as fetchAdmins} from '@/actions/App/Http/Controllers/Admin/AdminUserController';
-import {AdminStatusBadge} from '@/components/admin/page-cards';
-import {useAdminTable} from '@/hooks/use-admin-table';
-import {adminHttp} from '@/lib/admin-http';
-import type {AdminRecord, PaginatedResponse} from '@/types';
+import { SearchOutlined, UserOutlined } from '@ant-design/icons';
+import {
+    Avatar,
+    Flex,
+    Input,
+    Modal,
+    Select,
+    Space,
+    Table,
+    type TableColumnsType,
+    Tag,
+} from 'antd';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { index as fetchAdmins } from '@/actions/App/Http/Controllers/Admin/AdminUserController';
+import { AdminStatusBadge } from '@/components/admin/page-cards';
+import { useAdminTable } from '@/hooks/use-admin-table';
+import { adminHttp } from '@/lib/admin-http';
+import type { AdminRecord, PaginatedResponse } from '@/types';
 
 export interface AdminSelectorProps {
     value?: number | number[] | null;
@@ -43,7 +53,7 @@ export const AdminSelector: React.FC<AdminSelectorProps> = ({
         immediate: false,
         defaultPageSize: 8,
         defaultDensity: 'small',
-      defaultBordered: false,
+        defaultBordered: false,
         request: async (query) => {
             const res = await adminHttp.get<PaginatedResponse<AdminRecord>>(
                 fetchAdmins.url({ query }),
@@ -115,19 +125,19 @@ export const AdminSelector: React.FC<AdminSelectorProps> = ({
 
     const columns = useMemo<TableColumnsType<AdminRecord>>(
         () => [
-          {
-            title: 'ID',
-            dataIndex: 'id',
-            width: 65,
-            align: 'center',
-            render: (id: number) => (
-              <span className="tabular-nums">{id}</span>
-            ),
-          },
+            {
+                title: 'ID',
+                dataIndex: 'id',
+                width: 65,
+                align: 'center',
+                render: (id: number) => (
+                    <span className="tabular-nums">{id}</span>
+                ),
+            },
             {
                 title: '管理员',
                 dataIndex: 'username',
-              align: 'left',
+                align: 'left',
                 render: (_, record) => (
                     <Space size={8}>
                         <Avatar
@@ -142,13 +152,13 @@ export const AdminSelector: React.FC<AdminSelectorProps> = ({
                     </Space>
                 ),
             },
-          {
-            title: '邮箱',
-            dataIndex: 'email',
-            align: 'left',
-            width: 190,
-            ellipsis: true,
-          },
+            {
+                title: '邮箱',
+                dataIndex: 'email',
+                align: 'left',
+                width: 190,
+                ellipsis: true,
+            },
             ...(showDept
                 ? [
                       {
@@ -156,7 +166,7 @@ export const AdminSelector: React.FC<AdminSelectorProps> = ({
                           dataIndex: 'dept_name',
                           width: 130,
                           render: (name: string) =>
-                            name ? <Tag color="blue">{name}</Tag> : '-',
+                              name ? <Tag color="blue">{name}</Tag> : '-',
                       },
                   ]
                 : []),
@@ -165,9 +175,9 @@ export const AdminSelector: React.FC<AdminSelectorProps> = ({
                 dataIndex: 'status',
                 width: 80,
                 align: 'center' as const,
-              render: (status: number) => (
-                <AdminStatusBadge active={status === 1}/>
-              ),
+                render: (status: number) => (
+                    <AdminStatusBadge active={status === 1} />
+                ),
             },
         ],
         [showDept],
@@ -211,7 +221,7 @@ export const AdminSelector: React.FC<AdminSelectorProps> = ({
                 onCancel={() => setOpen(false)}
                 destroyOnHidden
             >
-              <Flex vertical gap={12} className="mt-3">
+                <Flex vertical gap={12} className="mt-3">
                     <Input.Search
                         allowClear
                         placeholder="搜索用户名 / 昵称 / 邮箱 / 手机"

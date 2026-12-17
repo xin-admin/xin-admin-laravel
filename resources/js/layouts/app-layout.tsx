@@ -1,29 +1,39 @@
 import {
-  AppstoreOutlined,
-  BookOutlined,
-  GithubOutlined,
-  MenuFoldOutlined,
-  MenuUnfoldOutlined,
-  MoonOutlined,
-  SunOutlined,
-  UpOutlined,
+    AppstoreOutlined,
+    BookOutlined,
+    GithubOutlined,
+    MenuFoldOutlined,
+    MenuUnfoldOutlined,
+    MoonOutlined,
+    SunOutlined,
+    UpOutlined,
 } from '@ant-design/icons';
-import {Link, usePage} from '@inertiajs/react';
-import type {MenuProps} from 'antd';
-import {Avatar, Button, Drawer, Dropdown, Flex, Layout, Menu, theme, Tooltip,} from 'antd';
-import type {ReactNode} from 'react';
-import {useCallback, useEffect, useState} from 'react';
+import { Link, usePage } from '@inertiajs/react';
+import type { MenuProps } from 'antd';
+import {
+    Avatar,
+    Button,
+    Drawer,
+    Dropdown,
+    Flex,
+    Layout,
+    Menu,
+    theme,
+    Tooltip,
+} from 'antd';
+import type { ReactNode } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import AppLogo from '@/components/app-logo';
-import {Breadcrumbs} from '@/components/breadcrumbs';
-import {UserInfo} from '@/components/user-info';
-import {buildUserMenuItems} from '@/components/user-menu-content';
-import {useAppearance} from '@/hooks/use-appearance';
-import {useCurrentUrl} from '@/hooks/use-current-url';
-import {useInitials} from '@/hooks/use-initials';
-import {useIsMobile} from '@/hooks/use-mobile';
-import {toUrl} from '@/lib/utils';
-import {dashboard} from '@/routes';
-import type {BreadcrumbItem, NavItem} from '@/types';
+import { Breadcrumbs } from '@/components/breadcrumbs';
+import { UserInfo } from '@/components/user-info';
+import { buildUserMenuItems } from '@/components/user-menu-content';
+import { useAppearance } from '@/hooks/use-appearance';
+import { useCurrentUrl } from '@/hooks/use-current-url';
+import { useInitials } from '@/hooks/use-initials';
+import { useIsMobile } from '@/hooks/use-mobile';
+import { toUrl } from '@/lib/utils';
+import { dashboard } from '@/routes';
+import type { BreadcrumbItem, NavItem } from '@/types';
 
 const SIDEBAR_COOKIE_NAME = 'sidebar_state';
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7;
@@ -281,7 +291,7 @@ export default function AppLayout({
                     theme="light"
                     style={{
                         backgroundColor: token.colorBgContainer,
-                      borderInlineEnd: `1px solid ${token.colorBorder}`,
+                        borderInlineEnd: `1px solid ${token.colorBorder}`,
                         height: '100vh',
                         position: 'sticky',
                         top: 0,
@@ -293,24 +303,24 @@ export default function AppLayout({
                 </Layout.Sider>
             )}
 
-          <Layout
-            style={{
-              minWidth: 0,
-              flex: 1,
-              backgroundColor: token.colorBgLayout,
-            }}
-          >
+            <Layout
+                style={{
+                    minWidth: 0,
+                    flex: 1,
+                    backgroundColor: token.colorBgLayout,
+                }}
+            >
                 <Layout.Header
                     style={{
                         height: HEADER_HEIGHT,
                         lineHeight: 'normal',
-                      padding: isMobile ? '0 12px' : '0 20px',
-                      backgroundColor: isDark
-                        ? 'rgba(17, 17, 20, 0.82)'
-                        : 'rgba(255, 255, 255, 0.86)',
-                      backdropFilter: 'blur(12px)',
-                      WebkitBackdropFilter: 'blur(12px)',
-                      borderBottom: `1px solid ${token.colorBorder}`,
+                        padding: isMobile ? '0 12px' : '0 20px',
+                        backgroundColor: isDark
+                            ? 'rgba(17, 17, 20, 0.82)'
+                            : 'rgba(255, 255, 255, 0.86)',
+                        backdropFilter: 'blur(12px)',
+                        WebkitBackdropFilter: 'blur(12px)',
+                        borderBottom: `1px solid ${token.colorBorder}`,
                         position: 'sticky',
                         top: 0,
                         zIndex: 10,
@@ -409,7 +419,7 @@ export default function AppLayout({
                         flex: 1,
                         display: 'flex',
                         flexDirection: 'column',
-                      padding: isMobile ? 12 : 16,
+                        padding: isMobile ? 12 : 16,
                         overflowX: 'clip',
                     }}
                 >

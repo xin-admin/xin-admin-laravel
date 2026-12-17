@@ -1,14 +1,18 @@
-import {BgColorsOutlined, SafetyCertificateOutlined, UserOutlined,} from '@ant-design/icons';
-import {Link, router} from '@inertiajs/react';
-import type {MenuProps} from 'antd';
-import {Card, Flex, Grid, Menu, Segmented, Typography} from 'antd';
-import type {PropsWithChildren, ReactNode} from 'react';
-import {useCurrentUrl} from '@/hooks/use-current-url';
-import {toUrl} from '@/lib/utils';
-import {edit as editAppearance} from '@/routes/appearance';
-import {edit} from '@/routes/profile';
-import {edit as editSecurity} from '@/routes/security';
-import type {NavItem} from '@/types';
+import {
+    BgColorsOutlined,
+    SafetyCertificateOutlined,
+    UserOutlined,
+} from '@ant-design/icons';
+import { Link, router } from '@inertiajs/react';
+import type { MenuProps } from 'antd';
+import { Card, Flex, Grid, Menu, Segmented, Typography } from 'antd';
+import type { PropsWithChildren, ReactNode } from 'react';
+import { useCurrentUrl } from '@/hooks/use-current-url';
+import { toUrl } from '@/lib/utils';
+import { edit as editAppearance } from '@/routes/appearance';
+import { edit } from '@/routes/profile';
+import { edit as editSecurity } from '@/routes/security';
+import type { NavItem } from '@/types';
 
 type SettingsNavItem = NavItem & {
     description: string;
@@ -58,25 +62,25 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
             gap={16}
             style={{ width: '100%', maxWidth: 1120, margin: '0 auto' }}
         >
-          <Flex vertical gap={2}>
-            <Typography.Title level={4} style={{margin: 0}}>
+            <Flex vertical gap={2}>
+                <Typography.Title level={4} style={{ margin: 0 }}>
                     账户设置
                 </Typography.Title>
-            <Typography.Text type="secondary" style={{fontSize: 13}}>
+                <Typography.Text type="secondary" style={{ fontSize: 13 }}>
                     管理您的个人资料、账户安全与外观偏好
                 </Typography.Text>
             </Flex>
 
             {isDesktop ? (
-              <Flex gap={16} align="flex-start" style={{width: '100%'}}>
+                <Flex gap={16} align="flex-start" style={{ width: '100%' }}>
                     <Card
-                      size="small"
-                      variant="outlined"
+                        size="small"
+                        variant="outlined"
                         style={{
-                          width: 228,
+                            width: 228,
                             flexShrink: 0,
                             position: 'sticky',
-                          top: 72,
+                            top: 72,
                         }}
                         styles={{ body: { padding: 8 } }}
                     >
@@ -94,9 +98,9 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
                     </Card>
 
                     <Card
-                      variant="outlined"
+                        variant="outlined"
                         style={{ flex: 1, minWidth: 0 }}
-                      styles={{body: {padding: 24}}}
+                        styles={{ body: { padding: 24 } }}
                     >
                         <section style={{ maxWidth: 640 }}>{children}</section>
                     </Card>
@@ -125,7 +129,7 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
                         </Typography.Text>
                     )}
 
-                  <Card variant="outlined" styles={{body: {padding: 16}}}>
+                    <Card variant="outlined" styles={{ body: { padding: 16 } }}>
                         <section>{children}</section>
                     </Card>
                 </>

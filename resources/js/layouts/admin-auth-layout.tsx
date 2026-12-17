@@ -1,7 +1,7 @@
-import {SafetyCertificateOutlined} from '@ant-design/icons';
-import type {ReactNode} from 'react';
+import { SafetyCertificateOutlined } from '@ant-design/icons';
+import type { ReactNode } from 'react';
 import AuthShell from '@/components/auth-shell';
-import {useSiteConfig} from '@/hooks/use-site-config';
+import { useSiteConfig } from '@/hooks/use-site-config';
 
 type AdminAuthLayoutProps = {
     title?: string;
@@ -17,14 +17,14 @@ export default function AdminAuthLayout({
     const siteConfig = useSiteConfig();
 
     return (
-      <AuthShell
-        title={title}
-        description={description}
-        badge="管理后台"
-        badgeIcon={<SafetyCertificateOutlined/>}
-        footerSubtitle={siteConfig.subtitle || '后台管理系统'}
-      >
-        {children}
-      </AuthShell>
+        <AuthShell
+            title={title}
+            description={description}
+            badge="管理后台"
+            badgeIcon={<SafetyCertificateOutlined />}
+            footerSubtitle={siteConfig.subtitle || '后台管理系统'}
+        >
+            {children}
+        </AuthShell>
     );
 }

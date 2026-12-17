@@ -1,8 +1,8 @@
-import {Head} from '@inertiajs/react';
-import {Flex} from 'antd';
+import { Head } from '@inertiajs/react';
+import { Flex } from 'antd';
 import AppearanceTabs from '@/components/appearance-tabs';
 import Heading from '@/components/heading';
-import {edit as editAppearance} from '@/routes/appearance';
+import { edit as editAppearance } from '@/routes/appearance';
 
 export default function Appearance() {
     return (
@@ -11,7 +11,7 @@ export default function Appearance() {
 
             <h1 className="sr-only">外观设置</h1>
 
-          <Flex vertical gap={16}>
+            <Flex vertical gap={16}>
                 <Heading
                     variant="small"
                     title="外观设置"

@@ -1,16 +1,16 @@
-import {MenuFoldOutlined, MenuUnfoldOutlined} from '@ant-design/icons';
-import {router} from '@inertiajs/react';
-import {Button, Layout, Menu, type MenuProps} from 'antd';
-import React, {useMemo} from 'react';
+import { MenuFoldOutlined, MenuUnfoldOutlined } from '@ant-design/icons';
+import { router } from '@inertiajs/react';
+import { Button, Layout, Menu, type MenuProps } from 'antd';
+import React, { useMemo } from 'react';
 import SiteLogo from '@/components/site-logo';
-import {useIsMobile} from '@/hooks/use-mobile';
-import {useSiteConfig} from '@/hooks/use-site-config';
-import {findFirstLeafMenuItem, findMenuItemByKey} from '@/layouts/admin-menu';
+import { useIsMobile } from '@/hooks/use-mobile';
+import { useSiteConfig } from '@/hooks/use-site-config';
+import { findFirstLeafMenuItem, findMenuItemByKey } from '@/layouts/admin-menu';
 import BreadcrumbRender from '@/layouts/admin/breadcrumb-render';
 import HeaderRightRender from '@/layouts/admin/header-right-render';
-import {useAdminLayout} from '@/layouts/admin/layout-context';
+import { useAdminLayout } from '@/layouts/admin/layout-context';
 import MenuRender from '@/layouts/admin/menu-render';
-import {dashboard} from '@/routes/admin';
+import { dashboard } from '@/routes/admin';
 
 const { Header } = Layout;
 
@@ -60,14 +60,14 @@ const HeaderRender: React.FC = () => {
             Array.isArray(menu.children) &&
             menu.children.length > 0
         ) {
-          const firstLeaf = findFirstLeafMenuItem(menu.children);
-          if (firstLeaf?.url) {
+            const firstLeaf = findFirstLeafMenuItem(menu.children);
+            if (firstLeaf?.url) {
                 const firstKey =
-                  'key' in firstLeaf && firstLeaf.key !== undefined
-                    ? String(firstLeaf.key)
+                    'key' in firstLeaf && firstLeaf.key !== undefined
+                        ? String(firstLeaf.key)
                         : key;
                 setSelectKeys([firstKey]);
-            router.visit(firstLeaf.url);
+                router.visit(firstLeaf.url);
             }
         }
     };

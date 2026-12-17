@@ -1,29 +1,34 @@
-import {BellOutlined, NotificationOutlined, ReloadOutlined, SoundOutlined,} from '@ant-design/icons';
-import {router} from '@inertiajs/react';
-import {useConnectionStatus, useEcho} from '@laravel/echo-react';
 import {
-  App,
-  Badge,
-  Button,
-  Divider,
-  Empty,
-  Flex,
-  Modal,
-  Popover,
-  Segmented,
-  Spin,
-  Tag,
-  theme,
-  Tooltip,
-  Typography,
+    BellOutlined,
+    NotificationOutlined,
+    ReloadOutlined,
+    SoundOutlined,
+} from '@ant-design/icons';
+import { router } from '@inertiajs/react';
+import { useConnectionStatus, useEcho } from '@laravel/echo-react';
+import {
+    App,
+    Badge,
+    Button,
+    Divider,
+    Empty,
+    Flex,
+    Modal,
+    Popover,
+    Segmented,
+    Spin,
+    Tag,
+    theme,
+    Tooltip,
+    Typography,
 } from 'antd';
-import React, {useCallback, useEffect, useMemo, useState} from 'react';
-import {latest as fetchLatestNotices} from '@/actions/App/Http/Controllers/Admin/NoticeController';
-import {useAdminAuth} from '@/hooks/use-admin-auth';
-import {useAdminLayout} from '@/layouts/admin/layout-context';
-import {adminHttp, formatDateTime} from '@/lib/admin-http';
-import {notices as noticesRoute} from '@/routes/admin';
-import type {ApiResponse, NoticeRecord} from '@/types';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { latest as fetchLatestNotices } from '@/actions/App/Http/Controllers/Admin/NoticeController';
+import { useAdminAuth } from '@/hooks/use-admin-auth';
+import { useAdminLayout } from '@/layouts/admin/layout-context';
+import { adminHttp, formatDateTime } from '@/lib/admin-http';
+import { notices as noticesRoute } from '@/routes/admin';
+import type { ApiResponse, NoticeRecord } from '@/types';
 
 type FilterTab = 'all' | '1' | '2';
 
@@ -112,7 +117,7 @@ const NoticeBell: React.FC = () => {
                     icon: (
                         <SoundOutlined style={{ color: token.colorPrimary }} />
                     ),
-                  title: (
+                    title: (
                         <Flex align="center" gap={6}>
                             <Tag
                                 color={meta.color}
@@ -145,7 +150,7 @@ const NoticeBell: React.FC = () => {
                             </Typography.Text>
                         </Flex>
                     ),
-                  actions: (
+                    actions: (
                         <Button
                             type="primary"
                             size="small"

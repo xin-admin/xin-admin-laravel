@@ -13,9 +13,9 @@ const AppAuthLayout: React.FC<AuthLayoutProps> = ({
     children,
 }) => {
     return (
-      <AuthShell title={title} description={description}>
-        {children}
-      </AuthShell>
+        <AuthShell title={title} description={description}>
+            {children}
+        </AuthShell>
     );
 };
 

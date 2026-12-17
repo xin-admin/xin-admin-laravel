@@ -1,53 +1,53 @@
 import {
-  DeleteOutlined,
-  EditOutlined,
-  EyeOutlined,
-  PlusOutlined,
-  ReloadOutlined,
-  SearchOutlined,
-  SoundOutlined,
+    DeleteOutlined,
+    EditOutlined,
+    EyeOutlined,
+    PlusOutlined,
+    ReloadOutlined,
+    SearchOutlined,
+    SoundOutlined,
 } from '@ant-design/icons';
-import {Head} from '@inertiajs/react';
-import {useEcho} from '@laravel/echo-react';
-import type {TableColumnsType} from 'antd';
+import { Head } from '@inertiajs/react';
+import { useEcho } from '@laravel/echo-react';
+import type { TableColumnsType } from 'antd';
 import {
-  App,
-  Button,
-  Col,
-  Flex,
-  Form,
-  Input,
-  Modal,
-  Popconfirm,
-  Radio,
-  Row,
-  Select,
-  Space,
-  Table,
-  Tag,
-  theme,
+    App,
+    Button,
+    Col,
+    Flex,
+    Form,
+    Input,
+    Modal,
+    Popconfirm,
+    Radio,
+    Row,
+    Select,
+    Space,
+    Table,
+    Tag,
+    theme,
 } from 'antd';
-import {useCallback, useMemo, useState} from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import {
-  batchDestroy,
-  destroy,
-  index as fetchNotices,
-  store,
-  update,
+    batchDestroy,
+    destroy,
+    index as fetchNotices,
+    store,
+    update,
 } from '@/actions/App/Http/Controllers/Admin/NoticeController';
 import {
-  AdminFilterCard,
-  AdminStatusBadge,
-  AdminTableCard,
-  TableActions,
-  TableToolbar,
-  useTableColumns,
+    AdminFilterCard,
+    AdminStatusBadge,
+    AdminTableCard,
+    TableActions,
+    TableToolbar,
+    useTableColumns,
 } from '@/components/admin';
-import {useAdminAuth} from '@/hooks/use-admin-auth';
-import {useAdminTable} from '@/hooks/use-admin-table';
-import type {AdminNoticeChangedPayload} from '@/layouts/admin/notice-bell';
-import {adminHttp, formatDateTime} from '@/lib/admin-http';
-import type {NoticeRecord, PaginatedResponse} from '@/types';
+import { useAdminAuth } from '@/hooks/use-admin-auth';
+import { useAdminTable } from '@/hooks/use-admin-table';
+import type { AdminNoticeChangedPayload } from '@/layouts/admin/notice-bell';
+import { adminHttp, formatDateTime } from '@/lib/admin-http';
+import type { NoticeRecord, PaginatedResponse } from '@/types';
 
 type NoticeQueryParams = {
     type?: number;
@@ -191,9 +191,9 @@ export default function AdminNoticesPage() {
                 dataIndex: 'id',
                 width: 68,
                 sorter: true,
-              render: (id: number) => (
-                <span className="tabular-nums">{id}</span>
-              ),
+                render: (id: number) => (
+                    <span className="tabular-nums">{id}</span>
+                ),
             },
             {
                 title: '公告标题',
@@ -231,13 +231,13 @@ export default function AdminNoticesPage() {
                 dataIndex: 'status',
                 width: 88,
                 sorter: true,
-              render: (status: number) => (
-                <AdminStatusBadge
-                  active={status === 0}
-                  activeText="正常"
-                  inactiveText="关闭"
-                />
-              ),
+                render: (status: number) => (
+                    <AdminStatusBadge
+                        active={status === 0}
+                        activeText="正常"
+                        inactiveText="关闭"
+                    />
+                ),
             },
             {
                 title: '创建人',
@@ -249,11 +249,11 @@ export default function AdminNoticesPage() {
                 dataIndex: 'created_at',
                 width: 165,
                 sorter: true,
-              render: (value: string) => (
-                <span className="tabular-nums">
+                render: (value: string) => (
+                    <span className="tabular-nums">
                         {formatDateTime(value)}
                     </span>
-              ),
+                ),
             },
             {
                 title: '操作',
@@ -313,34 +313,34 @@ export default function AdminNoticesPage() {
             <Head title="通知公告" />
 
             <Flex vertical gap={16}>
-              <AdminFilterCard>
-                <Form layout="inline" className="gap-y-2.5">
-                  <Form.Item label="关键词" className="mb-0!">
-                    <Input
-                      allowClear
-                      placeholder="公告标题 / 备注"
-                      style={{width: 210}}
-                      value={table.keyword}
-                      onChange={(e) => {
-                        const val = e.target.value;
-                        table.setKeyword(val);
-                        if (val === '') {
-                          void table.searchByKeyword('');
-                        }
-                      }}
-                      onPressEnter={() =>
-                        void table.search(
-                          {
-                            creator:
-                              creatorInput.trim() ||
-                              undefined,
-                          },
-                          table.keyword,
-                        )
-                      }
-                    />
-                  </Form.Item>
-                  <Form.Item label="类型" className="mb-0!">
+                <AdminFilterCard>
+                    <Form layout="inline" className="gap-y-2.5">
+                        <Form.Item label="关键词" className="mb-0!">
+                            <Input
+                                allowClear
+                                placeholder="公告标题 / 备注"
+                                style={{ width: 210 }}
+                                value={table.keyword}
+                                onChange={(e) => {
+                                    const val = e.target.value;
+                                    table.setKeyword(val);
+                                    if (val === '') {
+                                        void table.searchByKeyword('');
+                                    }
+                                }}
+                                onPressEnter={() =>
+                                    void table.search(
+                                        {
+                                            creator:
+                                                creatorInput.trim() ||
+                                                undefined,
+                                        },
+                                        table.keyword,
+                                    )
+                                }
+                            />
+                        </Form.Item>
+                        <Form.Item label="类型" className="mb-0!">
                             <Select
                                 allowClear
                                 placeholder="全部类型"
@@ -354,8 +354,8 @@ export default function AdminNoticesPage() {
                                     void table.search({ type: val })
                                 }
                             />
-                  </Form.Item>
-                  <Form.Item label="状态" className="mb-0!">
+                        </Form.Item>
+                        <Form.Item label="状态" className="mb-0!">
                             <Select
                                 allowClear
                                 placeholder="全部状态"
@@ -369,12 +369,12 @@ export default function AdminNoticesPage() {
                                     void table.search({ status: val })
                                 }
                             />
-                  </Form.Item>
-                  <Form.Item label="创建人" className="mb-0!">
+                        </Form.Item>
+                        <Form.Item label="创建人" className="mb-0!">
                             <Input
                                 allowClear
                                 placeholder="创建人昵称 / 账号"
-                                style={{width: 150}}
+                                style={{ width: 150 }}
                                 value={creatorInput}
                                 onChange={(e) => {
                                     const val = e.target.value;
@@ -392,98 +392,98 @@ export default function AdminNoticesPage() {
                                     })
                                 }
                             />
-                  </Form.Item>
-                  <Form.Item className="mb-0!">
-                    <Space size={8}>
-                      <Button
-                        type="primary"
-                        icon={<SearchOutlined/>}
-                        onClick={() =>
-                          void table.search(
-                            {
-                              creator:
-                                creatorInput.trim() ||
-                                undefined,
-                            },
-                            table.keyword,
-                          )
+                        </Form.Item>
+                        <Form.Item className="mb-0!">
+                            <Space size={8}>
+                                <Button
+                                    type="primary"
+                                    icon={<SearchOutlined />}
+                                    onClick={() =>
+                                        void table.search(
+                                            {
+                                                creator:
+                                                    creatorInput.trim() ||
+                                                    undefined,
+                                            },
+                                            table.keyword,
+                                        )
+                                    }
+                                >
+                                    搜索
+                                </Button>
+                                <Button
+                                    icon={<ReloadOutlined />}
+                                    onClick={() => {
+                                        setCreatorInput('');
+                                        void table.reset();
+                                    }}
+                                >
+                                    重置
+                                </Button>
+                            </Space>
+                        </Form.Item>
+                    </Form>
+                </AdminFilterCard>
+
+                <AdminTableCard>
+                    <TableToolbar
+                        left={
+                            <Space wrap size={8}>
+                                {can('system.notice.create') && (
+                                    <Button
+                                        type="primary"
+                                        icon={<PlusOutlined />}
+                                        onClick={openCreate}
+                                    >
+                                        新增公告
+                                    </Button>
+                                )}
+                                {selectedRowKeys.length > 0 &&
+                                    can('system.notice.delete') && (
+                                        <Popconfirm
+                                            title={`确认删除选中的 ${selectedRowKeys.length} 条通知公告？`}
+                                            onConfirm={() =>
+                                                void handleBatchDelete()
+                                            }
+                                        >
+                                            <Button
+                                                danger
+                                                icon={<DeleteOutlined />}
+                                            >
+                                                批量删除 (
+                                                {selectedRowKeys.length})
+                                            </Button>
+                                        </Popconfirm>
+                                    )}
+                            </Space>
                         }
-                      >
-                        搜索
-                      </Button>
-                      <Button
-                        icon={<ReloadOutlined/>}
-                        onClick={() => {
-                          setCreatorInput('');
-                          void table.reset();
-                        }}
-                      >
-                        重置
-                      </Button>
-                    </Space>
-                  </Form.Item>
-                </Form>
-              </AdminFilterCard>
+                        onReload={() => void table.reload()}
+                        density={table.density}
+                        onDensityChange={table.setDensity}
+                        bordered={table.bordered}
+                        onBorderedChange={table.setBordered}
+                        columnOptions={columnOptions}
+                        hiddenColumnKeys={hiddenKeys}
+                        onToggleColumn={toggleColumn}
+                        onResetColumns={resetColumns}
+                    />
 
-              <AdminTableCard>
-                <TableToolbar
-                  left={
-                    <Space wrap size={8}>
-                      {can('system.notice.create') && (
-                        <Button
-                          type="primary"
-                          icon={<PlusOutlined/>}
-                          onClick={openCreate}
-                        >
-                          新增公告
-                        </Button>
-                      )}
-                      {selectedRowKeys.length > 0 &&
-                        can('system.notice.delete') && (
-                          <Popconfirm
-                            title={`确认删除选中的 ${selectedRowKeys.length} 条通知公告？`}
-                            onConfirm={() =>
-                              void handleBatchDelete()
-                            }
-                          >
-                            <Button
-                              danger
-                              icon={<DeleteOutlined/>}
-                            >
-                              批量删除 (
-                              {selectedRowKeys.length})
-                            </Button>
-                          </Popconfirm>
-                        )}
-                    </Space>
-                  }
-                  onReload={() => void table.reload()}
-                  density={table.density}
-                  onDensityChange={table.setDensity}
-                  bordered={table.bordered}
-                  onBorderedChange={table.setBordered}
-                  columnOptions={columnOptions}
-                  hiddenColumnKeys={hiddenKeys}
-                  onToggleColumn={toggleColumn}
-                  onResetColumns={resetColumns}
-                />
-
-                <Table<NoticeRecord>
-                  {...table.tableProps}
-                  rowKey="id"
-                  columns={visibleColumns}
-                  scroll={{x: 880}}
-                  rowSelection={
-                    can('system.notice.delete')
-                      ? {
-                        selectedRowKeys,
-                        onChange: (keys) =>
-                          setSelectedRowKeys(keys.map(Number)),
-                      }
-                      : undefined
-                  }
-                />
-              </AdminTableCard>
+                    <Table<NoticeRecord>
+                        {...table.tableProps}
+                        rowKey="id"
+                        columns={visibleColumns}
+                        scroll={{ x: 880 }}
+                        rowSelection={
+                            can('system.notice.delete')
+                                ? {
+                                      selectedRowKeys,
+                                      onChange: (keys) =>
+                                          setSelectedRowKeys(keys.map(Number)),
+                                  }
+                                : undefined
+                        }
+                    />
+                </AdminTableCard>
             </Flex>
 
             <Modal
@@ -495,11 +495,11 @@ export default function AdminNoticesPage() {
                 onCancel={() => setModalOpen(false)}
                 destroyOnHidden
             >
-              <Form<NoticeFormValues>
-                form={form}
-                layout="vertical"
-                className="mt-3"
-              >
+                <Form<NoticeFormValues>
+                    form={form}
+                    layout="vertical"
+                    className="mt-3"
+                >
                     <Form.Item
                         name="title"
                         label="公告标题"
@@ -611,18 +611,18 @@ export default function AdminNoticesPage() {
                             align="center"
                             gap={16}
                             className="text-xs"
-                            style={{color: token.colorTextSecondary}}
+                            style={{ color: token.colorTextSecondary }}
                         >
                             <span>
                                 状态：
                                 <AdminStatusBadge
-                                  active={viewing.status === 0}
-                                  activeText="正常"
-                                  inactiveText="关闭"
+                                    active={viewing.status === 0}
+                                    activeText="正常"
+                                    inactiveText="关闭"
                                 />
                             </span>
                             <span>创建人：{viewing.creator_name}</span>
-                          <span className="tabular-nums">
+                            <span className="tabular-nums">
                                 发布时间：{formatDateTime(viewing.created_at)}
                             </span>
                             {viewing.remark && (
@@ -633,9 +633,9 @@ export default function AdminNoticesPage() {
                         <div
                             className="min-h-[140px] rounded-lg p-4 text-sm leading-relaxed whitespace-pre-wrap"
                             style={{
-                              background: token.colorBgLayout,
-                              border: `1px solid ${token.colorBorder}`,
-                              color: token.colorText,
+                                background: token.colorBgLayout,
+                                border: `1px solid ${token.colorBorder}`,
+                                color: token.colorText,
                             }}
                         >
                             {viewing.content || '暂无公告正文内容'}

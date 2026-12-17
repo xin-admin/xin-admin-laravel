@@ -1,42 +1,42 @@
-import {ReloadOutlined, UserOutlined} from '@ant-design/icons';
-import {Head} from '@inertiajs/react';
+import { ReloadOutlined, UserOutlined } from '@ant-design/icons';
+import { Head } from '@inertiajs/react';
 import {
-  Alert,
-  App,
-  Avatar,
-  Button,
-  Card,
-  Col,
-  Divider,
-  Flex,
-  Form,
-  Input,
-  Row,
-  Select,
-  Space,
-  Table,
-  type TableColumnsType,
-  Tabs,
-  Tag,
-  Typography,
+    Alert,
+    App,
+    Avatar,
+    Button,
+    Card,
+    Col,
+    Divider,
+    Flex,
+    Form,
+    Input,
+    Row,
+    Select,
+    Space,
+    Table,
+    type TableColumnsType,
+    Tabs,
+    Tag,
+    Typography,
 } from 'antd';
-import {useMemo, useState} from 'react';
-import {index as fetchAdmins} from '@/actions/App/Http/Controllers/Admin/AdminUserController';
+import { useMemo, useState } from 'react';
+import { index as fetchAdmins } from '@/actions/App/Http/Controllers/Admin/AdminUserController';
 import {
-  AdminSelector,
-  AdminStatusBadge,
-  AdminTableCard,
-  DictSelect,
-  DictTag,
-  FileUploader,
-  ImageUploader,
-  TableToolbar,
-  useTableColumns,
+    AdminSelector,
+    AdminStatusBadge,
+    AdminTableCard,
+    DictSelect,
+    DictTag,
+    FileUploader,
+    ImageUploader,
+    TableToolbar,
+    useTableColumns,
 } from '@/components/admin';
-import {useAdminTable} from '@/hooks/use-admin-table';
-import {useDict} from '@/hooks/use-dict';
-import {adminHttp, formatDateTime} from '@/lib/admin-http';
-import type {AdminRecord, PaginatedResponse, SysFileRecord} from '@/types';
+import { useAdminTable } from '@/hooks/use-admin-table';
+import { useDict } from '@/hooks/use-dict';
+import { adminHttp, formatDateTime } from '@/lib/admin-http';
+import type { AdminRecord, PaginatedResponse, SysFileRecord } from '@/types';
 
 type DemoFormValues = {
     title: string;
@@ -77,16 +77,16 @@ export default function AdminComponentsDemoPage() {
             {
                 title: 'ID',
                 dataIndex: 'id',
-              width: 72,
+                width: 72,
                 sorter: true,
-              render: (id: number) => (
-                <span className="tabular-nums">{id}</span>
-              ),
+                render: (id: number) => (
+                    <span className="tabular-nums">{id}</span>
+                ),
             },
             {
                 title: '头像',
                 dataIndex: 'avatar_url',
-              width: 68,
+                width: 68,
                 render: (url: string) => (
                     <Avatar
                         size="small"
@@ -98,13 +98,13 @@ export default function AdminComponentsDemoPage() {
             {
                 title: '用户名',
                 dataIndex: 'username',
-              align: 'left',
+                align: 'left',
                 width: 130,
             },
             {
                 title: '昵称',
                 dataIndex: 'nickname',
-              align: 'left',
+                align: 'left',
                 width: 130,
             },
             {
@@ -118,37 +118,37 @@ export default function AdminComponentsDemoPage() {
             {
                 title: '邮箱',
                 dataIndex: 'email',
-              align: 'left',
+                align: 'left',
                 width: 200,
-              ellipsis: true,
+                ellipsis: true,
             },
             {
                 title: '部门',
                 dataIndex: 'dept_name',
                 width: 140,
                 render: (name: string) =>
-                  name ? <Tag color="blue">{name}</Tag> : '-',
+                    name ? <Tag color="blue">{name}</Tag> : '-',
             },
             {
                 title: '状态',
                 dataIndex: 'status',
-              width: 96,
+                width: 96,
                 filters: [
                     { text: '正常', value: 1 },
                     { text: '停用', value: 0 },
                 ],
-              render: (status: number) => (
-                <AdminStatusBadge active={status === 1}/>
-              ),
+                render: (status: number) => (
+                    <AdminStatusBadge active={status === 1} />
+                ),
             },
             {
                 title: '创建时间',
                 dataIndex: 'created_at',
-              width: 170,
+                width: 170,
                 sorter: true,
-              render: (v: string) => (
-                <span className="tabular-nums">{formatDateTime(v)}</span>
-              ),
+                render: (v: string) => (
+                    <span className="tabular-nums">{formatDateTime(v)}</span>
+                ),
             },
         ],
         [],
@@ -172,14 +172,14 @@ export default function AdminComponentsDemoPage() {
         <>
             <Head title="轻量组件示例" />
 
-          <AdminTableCard>
+            <AdminTableCard>
                 <Tabs
                     items={[
                         {
                             key: 'table',
                             label: 'useAdminTable + TableToolbar',
                             children: (
-                              <Flex vertical gap={14}>
+                                <Flex vertical gap={14}>
                                     <Alert
                                         type="info"
                                         showIcon
@@ -432,7 +432,7 @@ export default function AdminComponentsDemoPage() {
                                                             value="0"
                                                             renderType="text"
                                                         />
-                                                      <Divider orientation="vertical"/>
+                                                        <Divider orientation="vertical" />
                                                         <DictTag
                                                             code="sys_show_hide"
                                                             value="1"
@@ -614,7 +614,7 @@ export default function AdminComponentsDemoPage() {
                         },
                     ]}
                 />
-          </AdminTableCard>
+            </AdminTableCard>
         </>
     );
 }

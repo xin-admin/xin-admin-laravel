@@ -1,7 +1,7 @@
-import {Form} from '@inertiajs/react';
-import type {InputRef} from 'antd';
-import {Alert, Button, Flex, Modal, Typography} from 'antd';
-import {useRef, useState} from 'react';
+import { Form } from '@inertiajs/react';
+import type { InputRef } from 'antd';
+import { Alert, Button, Flex, Modal, Typography } from 'antd';
+import { useRef, useState } from 'react';
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
 import Heading from '@/components/heading';
 import PasswordInput from '@/components/password-input';
@@ -11,7 +11,7 @@ export default function DeleteUser() {
     const [isOpen, setIsOpen] = useState(false);
 
     return (
-      <Flex vertical gap={16}>
+        <Flex vertical gap={16}>
             <Heading
                 variant="small"
                 title="删除账户"

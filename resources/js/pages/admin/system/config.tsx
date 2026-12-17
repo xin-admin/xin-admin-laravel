@@ -1,70 +1,77 @@
 import {
-  CopyOutlined,
-  DeleteOutlined,
-  EditOutlined,
-  MoreOutlined,
-  PictureOutlined,
-  PlusOutlined,
-  ReloadOutlined,
-  SaveOutlined,
-  SearchOutlined,
-  SettingOutlined,
-  UploadOutlined,
+    CopyOutlined,
+    DeleteOutlined,
+    EditOutlined,
+    MoreOutlined,
+    PictureOutlined,
+    PlusOutlined,
+    ReloadOutlined,
+    SaveOutlined,
+    SearchOutlined,
+    SettingOutlined,
+    UploadOutlined,
 } from '@ant-design/icons';
-import {Head, router} from '@inertiajs/react';
-import type {MenuProps, UploadProps} from 'antd';
+import { Head, router } from '@inertiajs/react';
+import type { MenuProps, UploadProps } from 'antd';
 import {
-  App,
-  Button,
-  Card,
-  Checkbox,
-  Col,
-  Dropdown,
-  Empty,
-  Flex,
-  Form,
-  Image,
-  Input,
-  InputNumber,
-  Modal,
-  Popconfirm,
-  Radio,
-  Row,
-  Select,
-  Skeleton,
-  Space,
-  Switch,
-  Tag,
-  theme,
-  Tooltip,
-  Typography,
-  Upload,
+    App,
+    Button,
+    Card,
+    Checkbox,
+    Col,
+    Dropdown,
+    Empty,
+    Flex,
+    Form,
+    Image,
+    Input,
+    InputNumber,
+    Modal,
+    Popconfirm,
+    Radio,
+    Row,
+    Select,
+    Skeleton,
+    Space,
+    Switch,
+    Tag,
+    theme,
+    Tooltip,
+    Typography,
+    Upload,
 } from 'antd';
-import {type ReactNode, useCallback, useEffect, useMemo, useRef, useState,} from 'react';
 import {
-  destroy as destroyGroup,
-  index as fetchGroups,
-  store as storeGroup,
-  update as updateGroup,
+    type ReactNode,
+    useCallback,
+    useEffect,
+    useMemo,
+    useRef,
+    useState,
+} from 'react';
+import {
+    destroy as destroyGroup,
+    index as fetchGroups,
+    store as storeGroup,
+    update as updateGroup,
 } from '@/actions/App/Http/Controllers/Admin/SiteConfigGroupController';
 import {
-  destroy as destroyItem,
-  index as fetchItems,
-  refreshCache,
-  save as saveItems,
-  store as storeItem,
-  update as updateItem,
+    destroy as destroyItem,
+    index as fetchItems,
+    refreshCache,
+    save as saveItems,
+    store as storeItem,
+    update as updateItem,
 } from '@/actions/App/Http/Controllers/Admin/SiteConfigItemController';
-import {upload as uploadSysFile} from '@/actions/App/Http/Controllers/Admin/SysFileController';
-import {AdminSidePanel} from '@/components/admin';
-import {useAdminAuth} from '@/hooks/use-admin-auth';
-import {adminHttp} from '@/lib/admin-http';
+import { upload as uploadSysFile } from '@/actions/App/Http/Controllers/Admin/SysFileController';
+import { AdminSidePanel } from '@/components/admin';
+import { useAdminAuth } from '@/hooks/use-admin-auth';
+import { adminHttp } from '@/lib/admin-http';
 import type {
-  ApiResponse,
-  SiteConfigGroupRecord,
-  SiteConfigItemRecord,
-  SiteConfigTypeValue,
-  SysFileRecord,
+    ApiResponse,
+    SiteConfigGroupRecord,
+    SiteConfigItemRecord,
+    SiteConfigTypeValue,
+    SysFileRecord,
 } from '@/types';
 
 const CONFIG_TYPES: {
@@ -664,9 +671,9 @@ export default function AdminSiteConfigsPage() {
 
             <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
                 {/* 左侧配置分组卡片 */}
-              <AdminSidePanel
-                title="配置分组"
-                icon={<SettingOutlined/>}
+                <AdminSidePanel
+                    title="配置分组"
+                    icon={<SettingOutlined />}
                     extra={
                         <Space size={2}>
                             {can('system.config.group.create') && (
@@ -842,7 +849,7 @@ export default function AdminSiteConfigsPage() {
                             )}
                         </div>
                     </Flex>
-              </AdminSidePanel>
+                </AdminSidePanel>
 
                 {/* 右侧配置表单卡片 */}
                 <Card
@@ -863,13 +870,13 @@ export default function AdminSiteConfigsPage() {
                                     {activeGroup.key}
                                 </Tag>
                             )}
-                          {isDirty && (
-                            <Tag
-                              color="warning"
-                              style={{marginInlineEnd: 0}}
-                            >
-                              有未保存修改
-                            </Tag>
+                            {isDirty && (
+                                <Tag
+                                    color="warning"
+                                    style={{ marginInlineEnd: 0 }}
+                                >
+                                    有未保存修改
+                                </Tag>
                             )}
                             {activeGroup?.remark && (
                                 <Typography.Text

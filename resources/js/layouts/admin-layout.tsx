@@ -1,15 +1,18 @@
-import {App as AntdApp, ConfigProvider, Layout} from 'antd';
+import { App as AntdApp, ConfigProvider, Layout } from 'antd';
 import zhCN from 'antd/locale/zh_CN';
-import React, {useMemo} from 'react';
-import {useIsMobile} from '@/hooks/use-mobile';
+import React, { useMemo } from 'react';
+import { useIsMobile } from '@/hooks/use-mobile';
 import ColumnsMenu from '@/layouts/admin/columns-menu';
 import FooterRender from '@/layouts/admin/footer-render';
 import HeaderRender from '@/layouts/admin/header-render';
-import {AdminLayoutProvider, useAdminLayout,} from '@/layouts/admin/layout-context';
+import {
+    AdminLayoutProvider,
+    useAdminLayout,
+} from '@/layouts/admin/layout-context';
 import MenuRender from '@/layouts/admin/menu-render';
 import MobileDrawerMenu from '@/layouts/admin/mobile-drawer-menu';
 import SettingDrawer from '@/layouts/admin/setting-drawer';
-import {buildXinAntdTheme} from '@/layouts/admin/theme';
+import { buildXinAntdTheme } from '@/layouts/admin/theme';
 
 const { Content, Sider } = Layout;
 
@@ -118,10 +121,10 @@ const AdminLayoutContent: React.FC<{ children: React.ReactNode }> = ({
                             <Content
                                 style={{
                                     padding: palette.bodyPadding,
-                                  minWidth: 0,
+                                    minWidth: 0,
                                 }}
                             >
-                              {children}
+                                {children}
                             </Content>
                             {preferences.showFooter && <FooterRender />}
                         </Layout>

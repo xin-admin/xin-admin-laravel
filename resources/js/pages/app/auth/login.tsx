@@ -1,13 +1,13 @@
-import {LockOutlined, MailOutlined} from '@ant-design/icons';
-import {Head, router, setLayoutProps} from '@inertiajs/react';
-import {Alert, Button, Checkbox, Flex, Form, Input, Typography} from 'antd';
-import {useEffect, useState} from 'react';
+import { LockOutlined, MailOutlined } from '@ant-design/icons';
+import { Head, router, setLayoutProps } from '@inertiajs/react';
+import { Alert, Button, Checkbox, Flex, Form, Input, Typography } from 'antd';
+import { useEffect, useState } from 'react';
 import PasskeyVerify from '@/components/passkey-verify';
 import TextLink from '@/components/text-link';
-import {useSiteConfig} from '@/hooks/use-site-config';
-import {register} from '@/routes';
-import {store} from '@/routes/login';
-import {request} from '@/routes/password';
+import { useSiteConfig } from '@/hooks/use-site-config';
+import { register } from '@/routes';
+import { store } from '@/routes/login';
+import { request } from '@/routes/password';
 
 type Props = {
     status?: string;
@@ -98,7 +98,7 @@ export default function Login({ status, canResetPassword }: Props) {
                         autoFocus
                         autoComplete="email"
                         placeholder="email@example.com"
-                        prefix={<MailOutlined/>}
+                        prefix={<MailOutlined />}
                     />
                 </Form.Item>
 
@@ -114,43 +114,43 @@ export default function Login({ status, canResetPassword }: Props) {
                     />
                 </Form.Item>
 
-              <Flex
-                align="center"
-                justify="space-between"
-                gap="small"
-                wrap
-                style={{marginBottom: 20}}
-              >
+                <Flex
+                    align="center"
+                    justify="space-between"
+                    gap="small"
+                    wrap
+                    style={{ marginBottom: 20 }}
+                >
                     <Form.Item
                         name="remember"
                         valuePropName="checked"
-                        style={{marginBottom: 0}}
+                        style={{ marginBottom: 0 }}
                     >
                         <Checkbox>记住我</Checkbox>
                     </Form.Item>
                     {canResetPassword && (
-                      <TextLink href={request()}>忘记密码？</TextLink>
+                        <TextLink href={request()}>忘记密码？</TextLink>
                     )}
                 </Flex>
 
-              <Form.Item style={{marginBottom: 0}}>
-                <Button
-                  type="primary"
-                  htmlType="submit"
-                  block
-                  loading={processing}
-                  disabled={processing}
-                >
-                  登录
-                </Button>
-              </Form.Item>
+                <Form.Item style={{ marginBottom: 0 }}>
+                    <Button
+                        type="primary"
+                        htmlType="submit"
+                        block
+                        loading={processing}
+                        disabled={processing}
+                    >
+                        登录
+                    </Button>
+                </Form.Item>
             </Form>
 
-          <div className="mt-4 text-center">
-            <Typography.Text type="secondary" style={{fontSize: 13}}>
-              还没有账号？ <TextLink href={register()}>立即注册</TextLink>
-            </Typography.Text>
-          </div>
+            <div className="mt-4 text-center">
+                <Typography.Text type="secondary" style={{ fontSize: 13 }}>
+                    还没有账号？ <TextLink href={register()}>立即注册</TextLink>
+                </Typography.Text>
+            </div>
         </>
     );
 }

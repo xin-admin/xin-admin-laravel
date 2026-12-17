@@ -6,9 +6,10 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-    --font-sans: 'Instrument Sans', -apple-system, BlinkMacSystemFont, 'PingFang SC',
-    'Hiragino Sans GB', 'Microsoft YaHei', ui-sans-serif, system-ui,
-    sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
+    --font-sans:
+        'Instrument Sans', -apple-system, BlinkMacSystemFont, 'PingFang SC',
+        'Hiragino Sans GB', 'Microsoft YaHei', ui-sans-serif, system-ui,
+        sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
         'Noto Color Emoji';
 }
 
@@ -40,32 +41,32 @@ body {
 }
 
 .ant-table-wrapper
-.ant-table-container
-.ant-table-thead
-> tr
-> th[style*='text-align: left']
-.ant-table-column-sorters,
+    .ant-table-container
+    .ant-table-thead
+    > tr
+    > th[style*='text-align: left']
+    .ant-table-column-sorters,
 .ant-table-wrapper
-.ant-table-container
-.ant-table-thead
-> tr
-> th[style*='text-align: left']
-.ant-table-filter-column {
+    .ant-table-container
+    .ant-table-thead
+    > tr
+    > th[style*='text-align: left']
+    .ant-table-filter-column {
     justify-content: flex-start;
 }
 
 .ant-table-wrapper
-.ant-table-container
-.ant-table-thead
-> tr
-> th[style*='text-align: right']
-.ant-table-column-sorters,
+    .ant-table-container
+    .ant-table-thead
+    > tr
+    > th[style*='text-align: right']
+    .ant-table-column-sorters,
 .ant-table-wrapper
-.ant-table-container
-.ant-table-thead
-> tr
-> th[style*='text-align: right']
-.ant-table-filter-column {
+    .ant-table-container
+    .ant-table-thead
+    > tr
+    > th[style*='text-align: right']
+    .ant-table-filter-column {
     justify-content: flex-end;
 }
 

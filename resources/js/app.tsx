@@ -1,17 +1,17 @@
-import {createInertiaApp, router} from '@inertiajs/react';
-import {configureEcho} from '@laravel/echo-react';
-import {App as AntdApp, ConfigProvider} from 'antd';
+import { createInertiaApp, router } from '@inertiajs/react';
+import { configureEcho } from '@laravel/echo-react';
+import { App as AntdApp, ConfigProvider } from 'antd';
 import zhCN from 'antd/locale/zh_CN';
-import {type ReactNode, useEffect, useMemo} from 'react';
-import {initializeTheme, useAppearance} from '@/hooks/use-appearance';
-import {useFlashToast} from '@/hooks/use-flash-toast';
-import {buildBaseAntdTheme} from '@/layouts/admin/theme';
+import { type ReactNode, useEffect, useMemo } from 'react';
+import { initializeTheme, useAppearance } from '@/hooks/use-appearance';
+import { useFlashToast } from '@/hooks/use-flash-toast';
+import { buildBaseAntdTheme } from '@/layouts/admin/theme';
 import AdminAuthLayout from '@/layouts/admin-auth-layout';
 import AdminLayout from '@/layouts/admin-layout';
 import AppAuthLayout from '@/layouts/app-auth-layout';
 import AppLayout from '@/layouts/app-layout';
 import SettingsLayout from '@/layouts/settings/layout';
-import type {SiteWebConfig} from '@/types';
+import type { SiteWebConfig } from '@/types';
 
 if (import.meta.env.VITE_REVERB_APP_KEY) {
     configureEcho({
@@ -166,13 +166,13 @@ function AntdProvider({
     initialName?: unknown;
 }) {
     const { resolvedAppearance } = useAppearance();
-  const baseTheme = useMemo(
-    () => buildBaseAntdTheme(resolvedAppearance),
-    [resolvedAppearance],
-  );
+    const baseTheme = useMemo(
+        () => buildBaseAntdTheme(resolvedAppearance),
+        [resolvedAppearance],
+    );
 
     return (
-      <ConfigProvider locale={zhCN} theme={baseTheme}>
+        <ConfigProvider locale={zhCN} theme={baseTheme}>
             <AntdApp>
                 <FlashToastListener />
                 <SiteHeadSync
@@ -226,7 +226,7 @@ void createInertiaApp({
         );
     },
     progress: {
-      color: '#1890ff',
+        color: '#1890ff',
     },
 });
 

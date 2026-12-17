@@ -1,4 +1,4 @@
-import {Flex, Typography} from 'antd';
+import { Flex, Typography } from 'antd';
 
 export default function Heading({
     title,
@@ -13,7 +13,7 @@ export default function Heading({
         <Flex
             vertical
             gap={2}
-            style={variant === 'default' ? {marginBottom: 20} : undefined}
+            style={variant === 'default' ? { marginBottom: 20 } : undefined}
         >
             <Typography.Title
                 level={variant === 'small' ? 5 : 4}
@@ -22,7 +22,7 @@ export default function Heading({
                 {title}
             </Typography.Title>
             {description && (
-              <Typography.Text type="secondary" style={{fontSize: 13}}>
+                <Typography.Text type="secondary" style={{ fontSize: 13 }}>
                     {description}
                 </Typography.Text>
             )}

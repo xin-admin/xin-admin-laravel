@@ -1,6 +1,10 @@
-import {theme as antTheme, type ThemeConfig} from 'antd';
-import type {ResolvedAppearance} from '@/hooks/use-appearance';
-import type {AdminPreferences, RadiusPreset, XinThemePalette,} from '@/layouts/admin/typing';
+import { theme as antTheme, type ThemeConfig } from 'antd';
+import type { ResolvedAppearance } from '@/hooks/use-appearance';
+import type {
+    AdminPreferences,
+    RadiusPreset,
+    XinThemePalette,
+} from '@/layouts/admin/typing';
 
 export interface BrandColorPreset {
     key: string;
@@ -62,7 +66,7 @@ export function resolveXinPalette(
         headerHeight: preferences.compact ? 50 : 56,
         siderWidth: preferences.compact ? 212 : 228,
         columnsRailWidth: 72,
-      bodyPadding: preferences.compact ? 12 : 16,
+        bodyPadding: preferences.compact ? 12 : 16,
         borderRadius,
     };
 }
@@ -71,18 +75,18 @@ export function resolveXinPalette(
  * 生成全站统一的默认 Ant Design 6 ThemeConfig（供前台、认证页、用户中心使用）
  */
 export function buildBaseAntdTheme(
-  resolvedAppearance: ResolvedAppearance,
+    resolvedAppearance: ResolvedAppearance,
 ): ThemeConfig {
-  const palette = resolveXinPalette(
-    resolvedAppearance,
-    DEFAULT_ADMIN_PREFERENCES,
-  );
+    const palette = resolveXinPalette(
+        resolvedAppearance,
+        DEFAULT_ADMIN_PREFERENCES,
+    );
 
-  return buildXinAntdTheme(
-    resolvedAppearance,
-    DEFAULT_ADMIN_PREFERENCES,
-    palette,
-  );
+    return buildXinAntdTheme(
+        resolvedAppearance,
+        DEFAULT_ADMIN_PREFERENCES,
+        palette,
+    );
 }
 
 /**
@@ -155,34 +159,34 @@ export function buildXinAntdTheme(
             },
             Card: {
                 headerBg: 'transparent',
-              headerHeight: 46,
-              headerHeightSM: 42,
-              headerFontSizeSM: 14,
+                headerHeight: 46,
+                headerHeightSM: 42,
+                headerFontSizeSM: 14,
             },
             Table: {
                 headerBg: isDark ? '#18181b' : '#f8fafc',
-              headerColor: isDark ? '#d4d4d8' : '#334155',
-              headerSplitColor: isDark ? '#27272a' : '#e2e8f0',
+                headerColor: isDark ? '#d4d4d8' : '#334155',
+                headerSplitColor: isDark ? '#27272a' : '#e2e8f0',
                 headerBorderRadius: palette.borderRadius,
-              borderColor: isDark ? '#232329' : '#edf2f7',
+                borderColor: isDark ? '#232329' : '#edf2f7',
                 rowHoverBg: isDark ? '#18181b' : '#f8fafc',
-              cellPaddingBlockMD: preferences.compact ? 8 : 11,
-              cellPaddingInlineMD: 12,
-              cellFontSizeMD: 13,
-              cellFontSizeSM: 13,
+                cellPaddingBlockMD: preferences.compact ? 8 : 11,
+                cellPaddingInlineMD: 12,
+                cellFontSizeMD: 13,
+                cellFontSizeSM: 13,
             },
             Modal: {
                 contentBg: isDark ? '#141417' : '#ffffff',
                 headerBg: isDark ? '#141417' : '#ffffff',
-              titleFontSize: 15,
+                titleFontSize: 15,
             },
             Drawer: {
                 colorBgElevated: isDark ? '#141417' : '#ffffff',
             },
-          Form: {
-            itemMarginBottom: preferences.compact ? 14 : 18,
-            verticalLabelPadding: '0 0 6px',
-          },
+            Form: {
+                itemMarginBottom: preferences.compact ? 14 : 18,
+                verticalLabelPadding: '0 0 6px',
+            },
         },
     };
 }

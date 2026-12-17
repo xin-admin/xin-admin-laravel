@@ -1,11 +1,11 @@
-import {LockOutlined, MailOutlined, UserOutlined} from '@ant-design/icons';
-import {Head, router} from '@inertiajs/react';
-import {Button, Form, Input, Typography} from 'antd';
-import {useState} from 'react';
+import { LockOutlined, MailOutlined, UserOutlined } from '@ant-design/icons';
+import { Head, router } from '@inertiajs/react';
+import { Button, Form, Input, Typography } from 'antd';
+import { useState } from 'react';
 import PasswordInput from '@/components/password-input';
 import TextLink from '@/components/text-link';
-import {login} from '@/routes';
-import {store} from '@/routes/register';
+import { login } from '@/routes';
+import { store } from '@/routes/register';
 
 type Props = {
     passwordRules: string;
@@ -154,21 +154,21 @@ export default function Register({ passwordRules }: Props) {
                     />
                 </Form.Item>
 
-              <Form.Item style={{marginBottom: 0}}>
-                <Button
-                  type="primary"
-                  htmlType="submit"
-                  block
-                  loading={processing}
-                  disabled={processing}
-                >
-                  创建账号
-                </Button>
-              </Form.Item>
+                <Form.Item style={{ marginBottom: 0 }}>
+                    <Button
+                        type="primary"
+                        htmlType="submit"
+                        block
+                        loading={processing}
+                        disabled={processing}
+                    >
+                        创建账号
+                    </Button>
+                </Form.Item>
             </Form>
 
-          <div className="mt-4 text-center">
-            <Typography.Text type="secondary" style={{fontSize: 13}}>
+            <div className="mt-4 text-center">
+                <Typography.Text type="secondary" style={{ fontSize: 13 }}>
                     已有账号？ <TextLink href={login()}>直接登录</TextLink>
                 </Typography.Text>
             </div>

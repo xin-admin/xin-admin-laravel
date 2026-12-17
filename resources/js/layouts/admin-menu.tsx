@@ -1,36 +1,36 @@
 import {
-  ApartmentOutlined,
-  AppstoreOutlined,
-  AuditOutlined,
-  BookOutlined,
-  DashboardOutlined,
-  FileSearchOutlined,
-  FolderOpenOutlined,
-  HistoryOutlined,
-  IdcardOutlined,
-  NotificationOutlined,
-  SafetyCertificateOutlined,
-  SettingOutlined,
-  TeamOutlined,
-  UserOutlined,
+    ApartmentOutlined,
+    AppstoreOutlined,
+    AuditOutlined,
+    BookOutlined,
+    DashboardOutlined,
+    FileSearchOutlined,
+    FolderOpenOutlined,
+    HistoryOutlined,
+    IdcardOutlined,
+    NotificationOutlined,
+    SafetyCertificateOutlined,
+    SettingOutlined,
+    TeamOutlined,
+    UserOutlined,
 } from '@ant-design/icons';
-import type {MenuProps} from 'antd';
-import type {ReactNode} from 'react';
+import type { MenuProps } from 'antd';
+import type { ReactNode } from 'react';
 import {
-  configs,
-  dashboard,
-  depts,
-  dicts,
-  files,
-  loginLogs,
-  members,
-  notices,
-  operationLogs,
-  profile,
-  roles,
-  users,
+    configs,
+    dashboard,
+    depts,
+    dicts,
+    files,
+    loginLogs,
+    members,
+    notices,
+    operationLogs,
+    profile,
+    roles,
+    users,
 } from '@/routes/admin';
-import {components as demoComponents} from '@/routes/admin/demo';
+import { components as demoComponents } from '@/routes/admin/demo';
 
 type AntdMenuItem = Required<MenuProps>['items'][number];
 
@@ -131,27 +131,27 @@ export const adminMenuItems: MenuItem[] = [
                 url: notices.url(),
                 can: 'system.notice.query',
             },
-          {
-            key: 'system.log',
-            icon: <FileSearchOutlined/>,
-            label: '日志管理',
-            children: [
-              {
-                key: 'system.log.operation',
-                icon: <AuditOutlined/>,
-                label: '操作日志',
-                url: operationLogs.url(),
-                can: 'system.log.operation.query',
-              },
-              {
-                key: 'system.log.login',
-                icon: <HistoryOutlined/>,
-                label: '登录日志',
-                url: loginLogs.url(),
-                can: 'system.log.login.query',
-              },
-            ],
-          },
+            {
+                key: 'system.log',
+                icon: <FileSearchOutlined />,
+                label: '日志管理',
+                children: [
+                    {
+                        key: 'system.log.operation',
+                        icon: <AuditOutlined />,
+                        label: '操作日志',
+                        url: operationLogs.url(),
+                        can: 'system.log.operation.query',
+                    },
+                    {
+                        key: 'system.log.login',
+                        icon: <HistoryOutlined />,
+                        label: '登录日志',
+                        url: loginLogs.url(),
+                        can: 'system.log.login.query',
+                    },
+                ],
+            },
         ],
     },
     {
@@ -256,21 +256,21 @@ export function findMenuItemByKey(
 }
 
 export function findFirstLeafMenuItem(items: MenuItem[]): MenuItem | undefined {
-  for (const item of items) {
-    if (item.url) {
-      return item;
+    for (const item of items) {
+        if (item.url) {
+            return item;
+        }
+
+        if ('children' in item && Array.isArray(item.children)) {
+            const found = findFirstLeafMenuItem(item.children);
+
+            if (found) {
+                return found;
+            }
+        }
     }
 
-    if ('children' in item && Array.isArray(item.children)) {
-      const found = findFirstLeafMenuItem(item.children);
-
-      if (found) {
-        return found;
-      }
-    }
-  }
-
-  return undefined;
+    return undefined;
 }
 
 export function findMenuMatchByUrl(
@@ -368,12 +368,12 @@ export function flattenSearchableMenus(
         }
 
         if ('children' in item && Array.isArray(item.children)) {
-          const nextParentLabel = parentLabel
-            ? `${parentLabel} / ${label}`
-            : label;
-          list.push(
-            ...flattenSearchableMenus(item.children, nextParentLabel),
-          );
+            const nextParentLabel = parentLabel
+                ? `${parentLabel} / ${label}`
+                : label;
+            list.push(
+                ...flattenSearchableMenus(item.children, nextParentLabel),
+            );
         }
     }
 
