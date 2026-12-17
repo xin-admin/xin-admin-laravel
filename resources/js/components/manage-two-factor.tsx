@@ -1,12 +1,12 @@
-import { SafetyOutlined } from '@ant-design/icons';
-import { Form } from '@inertiajs/react';
-import { Button, Flex, Typography } from 'antd';
-import { useEffect, useRef, useState } from 'react';
+import {SafetyOutlined} from '@ant-design/icons';
+import {Form} from '@inertiajs/react';
+import {Button, Flex, Typography} from 'antd';
+import {useEffect, useRef, useState} from 'react';
 import Heading from '@/components/heading';
 import TwoFactorRecoveryCodes from '@/components/two-factor-recovery-codes';
 import TwoFactorSetupModal from '@/components/two-factor-setup-modal';
-import { useTwoFactorAuth } from '@/hooks/use-two-factor-auth';
-import { disable, enable } from '@/routes/two-factor';
+import {useTwoFactorAuth} from '@/hooks/use-two-factor-auth';
+import {disable, enable} from '@/routes/two-factor';
 
 export type Props = {
     canManageTwoFactor?: boolean;
@@ -45,7 +45,7 @@ export default function ManageTwoFactor(props: Props) {
     }
 
     return (
-        <Flex vertical gap="large">
+      <Flex vertical gap={16}>
             <Heading
                 variant="small"
                 title="两步验证"

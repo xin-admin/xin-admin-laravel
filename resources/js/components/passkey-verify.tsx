@@ -1,8 +1,8 @@
-import { KeyOutlined } from '@ant-design/icons';
-import type { UrlMethodPair } from '@inertiajs/core';
-import { router } from '@inertiajs/react';
-import { usePasskeyVerify } from '@laravel/passkeys/react';
-import { Button, Divider } from 'antd';
+import {KeyOutlined} from '@ant-design/icons';
+import type {UrlMethodPair} from '@inertiajs/core';
+import {router} from '@inertiajs/react';
+import {usePasskeyVerify} from '@laravel/passkeys/react';
+import {Button, Divider} from 'antd';
 import InputError from '@/components/input-error';
 
 type Props = {
@@ -41,6 +41,7 @@ export default function PasskeyVerify({
         <>
             <Button
                 block
+                size="large"
                 icon={<KeyOutlined />}
                 loading={isLoading}
                 onClick={verify}

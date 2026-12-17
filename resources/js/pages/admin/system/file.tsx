@@ -1,105 +1,92 @@
 import {
-    AppstoreOutlined,
-    BarsOutlined,
-    CloudUploadOutlined,
-    CopyOutlined,
-    DeleteOutlined,
-    DownloadOutlined,
-    EditOutlined,
-    EyeOutlined,
-    FileImageOutlined,
-    FileOutlined,
-    FileTextOutlined,
-    FileZipOutlined,
-    FolderAddOutlined,
-    FolderOpenOutlined,
-    FolderOutlined,
-    InboxOutlined,
-    LinkOutlined,
-    MoreOutlined,
-    PlayCircleOutlined,
-    PlusOutlined,
-    ReloadOutlined,
-    RestOutlined,
-    RollbackOutlined,
-    SearchOutlined,
-    SoundOutlined,
-    SwapOutlined,
+  AppstoreOutlined,
+  BarsOutlined,
+  CloudUploadOutlined,
+  CopyOutlined,
+  DeleteOutlined,
+  DownloadOutlined,
+  EditOutlined,
+  EyeOutlined,
+  FileImageOutlined,
+  FileOutlined,
+  FileTextOutlined,
+  FileZipOutlined,
+  FolderAddOutlined,
+  FolderOpenOutlined,
+  FolderOutlined,
+  InboxOutlined,
+  LinkOutlined,
+  MoreOutlined,
+  PlayCircleOutlined,
+  PlusOutlined,
+  ReloadOutlined,
+  RestOutlined,
+  RollbackOutlined,
+  SearchOutlined,
+  SoundOutlined,
+  SwapOutlined,
 } from '@ant-design/icons';
-import { Head } from '@inertiajs/react';
-import type {
-    DescriptionsProps,
-    MenuProps,
-    TableColumnsType,
-    TreeDataNode,
-    TreeSelectProps,
-    UploadFile,
-} from 'antd';
+import {Head} from '@inertiajs/react';
+import type {DescriptionsProps, MenuProps, TableColumnsType, TreeDataNode, TreeSelectProps, UploadFile,} from 'antd';
 import {
-    App,
-    Badge,
-    Button,
-    Card,
-    Checkbox,
-    Descriptions,
-    Drawer,
-    Dropdown,
-    Empty,
-    Flex,
-    Form,
-    Image,
-    Input,
-    InputNumber,
-    Modal,
-    Pagination,
-    Popconfirm,
-    Progress,
-    Segmented,
-    Select,
-    Space,
-    Spin,
-    Table,
-    Tag,
-    Tooltip,
-    Tree,
-    TreeSelect,
-    Typography,
-    Upload,
-    theme,
+  App,
+  Badge,
+  Button,
+  Checkbox,
+  Descriptions,
+  Drawer,
+  Dropdown,
+  Empty,
+  Flex,
+  Form,
+  Image,
+  Input,
+  InputNumber,
+  Modal,
+  Pagination,
+  Popconfirm,
+  Progress,
+  Segmented,
+  Select,
+  Space,
+  Spin,
+  Table,
+  Tag,
+  theme,
+  Tooltip,
+  Tree,
+  TreeSelect,
+  Typography,
+  Upload,
 } from 'antd';
-import type { ReactNode } from 'react';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import type {ReactNode} from 'react';
+import {useCallback, useEffect, useMemo, useState} from 'react';
 import {
-    destroy as destroyGroup,
-    index as fetchGroups,
-    store as storeGroup,
-    update as updateGroup,
+  destroy as destroyGroup,
+  index as fetchGroups,
+  store as storeGroup,
+  update as updateGroup,
 } from '@/actions/App/Http/Controllers/Admin/FileGroupController';
 import {
-    batchDestroy,
-    batchForceDestroy,
-    batchRestore,
-    cleanTrashed,
-    copy as copyFiles,
-    destroy as destroyFile,
-    download as downloadFile,
-    forceDestroy,
-    index as fetchFiles,
-    move as moveFiles,
-    rename as renameFile,
-    restore as restoreFile,
-    trashed as fetchTrashed,
-    upload as uploadFile,
+  batchDestroy,
+  batchForceDestroy,
+  batchRestore,
+  cleanTrashed,
+  copy as copyFiles,
+  destroy as destroyFile,
+  download as downloadFile,
+  forceDestroy,
+  index as fetchFiles,
+  move as moveFiles,
+  rename as renameFile,
+  restore as restoreFile,
+  trashed as fetchTrashed,
+  upload as uploadFile,
 } from '@/actions/App/Http/Controllers/Admin/SysFileController';
-import { TableActions } from '@/components/admin';
-import { useAdminAuth } from '@/hooks/use-admin-auth';
-import { adminHttp, formatDateTime, formatFileSize } from '@/lib/admin-http';
-import type {
-    ApiResponse,
-    FileGroupRecord,
-    PaginatedResponse,
-    SysFileRecord,
-} from '@/types';
+import {AdminFilterCard, AdminSidePanel, AdminTableCard, TableActions,} from '@/components/admin';
+import {useAdminAuth} from '@/hooks/use-admin-auth';
+import {adminHttp, formatDateTime, formatFileSize} from '@/lib/admin-http';
+import type {ApiResponse, FileGroupRecord, PaginatedResponse, SysFileRecord,} from '@/types';
 
 type ViewMode = 'grid' | 'table';
 
@@ -334,14 +321,6 @@ export default function AdminFilesPage() {
     const [trashTotal, setTrashTotal] = useState(0);
     const [trashPage, setTrashPage] = useState(1);
     const [trashSelectedKeys, setTrashSelectedKeys] = useState<number[]>([]);
-
-    const cardHeaderStyle = useMemo(
-        () => ({
-            backgroundColor: token.colorFillAlter,
-            borderBottom: `1px solid ${token.colorBorderSecondary}`,
-        }),
-        [token.colorFillAlter, token.colorBorderSecondary],
-    );
 
     const groupMap = useMemo(() => flattenGroups(groups), [groups]);
     const groupedFileSum = useMemo(() => sumGroupFiles(groups), [groups]);
@@ -1081,7 +1060,9 @@ export default function AdminFilesPage() {
             title: '上传时间',
             dataIndex: 'created_at',
             width: 165,
-            render: (v: string) => formatDateTime(v),
+          render: (v: string) => (
+            <span className="tabular-nums">{formatDateTime(v)}</span>
+          ),
         },
         {
             title: '操作',
@@ -1241,18 +1222,9 @@ export default function AdminFilesPage() {
 
             <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
                 {/* 左侧文件分组卡片 */}
-                <Card
-                    size="small"
-                    variant="outlined"
-                    className="w-full shrink-0 lg:w-64"
-                    title={
-                        <Space size={6}>
-                            <FolderOutlined
-                                style={{ color: token.colorPrimary }}
-                            />
-                            <span>文件分组</span>
-                        </Space>
-                    }
+              <AdminSidePanel
+                title="文件分组"
+                icon={<FolderOutlined/>}
                     extra={
                         <Space size={2}>
                             {can('system.file.group.create') && (
@@ -1279,10 +1251,6 @@ export default function AdminFilesPage() {
                             </Tooltip>
                         </Space>
                     }
-                    styles={{
-                        header: cardHeaderStyle,
-                        body: { padding: 12 },
-                    }}
                 >
                     <Flex vertical gap={10}>
                         <Input
@@ -1315,7 +1283,6 @@ export default function AdminFilesPage() {
                                     styles={{
                                         root: { background: 'transparent' },
                                         item: {
-                                            paddingBlock: 2,
                                             borderRadius: token.borderRadiusSM,
                                         },
                                     }}
@@ -1327,26 +1294,32 @@ export default function AdminFilesPage() {
                             </Spin>
                         </div>
                     </Flex>
-                </Card>
+              </AdminSidePanel>
 
                 {/* 右侧查询栏 + 文件工作区 */}
                 <Flex vertical gap={16} className="min-w-0 flex-1">
                     {/* 查询表单区 */}
-                    <Card
-                        size="small"
-                        variant="outlined"
-                        styles={{ body: { padding: '14px 16px' } }}
-                    >
-                        <Form layout="inline" className="gap-y-3">
+                  <AdminFilterCard>
+                    <Form layout="inline" className="gap-y-2.5">
                             <Form.Item label="文件名" className="mb-0!">
                                 <Input
                                     allowClear
                                     placeholder="请输入文件名称"
                                     style={{ width: 210 }}
                                     value={fileKeyword}
-                                    onChange={(e) =>
-                                        setFileKeyword(e.target.value)
-                                    }
+                                    onChange={(e) => {
+                                      const val = e.target.value;
+                                      setFileKeyword(val);
+                                      if (val === '') {
+                                        void loadFiles(
+                                          selectedGroupId,
+                                          1,
+                                          pageSize,
+                                          '',
+                                          fileTypeFilter,
+                                        );
+                                      }
+                                    }}
                                     onPressEnter={() =>
                                         void loadFiles(
                                             selectedGroupId,
@@ -1404,443 +1377,416 @@ export default function AdminFilesPage() {
                                 </Space>
                             </Form.Item>
                         </Form>
-                    </Card>
+                  </AdminFilterCard>
 
                     {/* 文件主卡片 */}
-                    <Card
-                        size="small"
-                        variant="outlined"
-                        styles={{ body: { padding: 16 } }}
+                  <AdminTableCard>
+                    {/* 操作工具栏 */}
+                    <Flex
+                      justify="space-between"
+                      align="center"
+                      wrap
+                      gap={10}
                     >
-                        <Flex vertical gap={14}>
-                            {/* 操作工具栏 */}
-                            <Flex
-                                justify="space-between"
-                                align="center"
-                                wrap
-                                gap={10}
+                      <Space wrap size={8}>
+                        {can('system.file.list.upload') && (
+                          <Button
+                            type="primary"
+                            icon={<CloudUploadOutlined/>}
+                            onClick={openUploadModal}
+                          >
+                            上传文件
+                          </Button>
+                        )}
+                        {can('system.file.list.move') && (
+                          <Button
+                            icon={<SwapOutlined/>}
+                            disabled={!hasSelection}
+                            onClick={() => {
+                              setTransferMode('move');
+                              setTransferIds(selectedRowKeys);
+                              setTargetGroupId(selectedGroupId);
+                            }}
+                          >
+                            移动
+                          </Button>
+                        )}
+                        {can('system.file.list.copy') && (
+                          <Button
+                            icon={<CopyOutlined/>}
+                            disabled={!hasSelection}
+                            onClick={() => {
+                              setTransferMode('copy');
+                              setTransferIds(selectedRowKeys);
+                              setTargetGroupId(selectedGroupId);
+                            }}
+                          >
+                            复制
+                          </Button>
+                        )}
+                        {can('system.file.list.delete') && (
+                          <Popconfirm
+                            title={`确认将选中的 ${selectedRowKeys.length} 个文件移入回收站？`}
+                            okText="移入回收站"
+                            cancelText="取消"
+                            okButtonProps={{danger: true}}
+                            disabled={!hasSelection}
+                            onConfirm={handleBatchDelete}
+                          >
+                            <Button
+                              danger
+                              icon={<DeleteOutlined/>}
+                              disabled={!hasSelection}
                             >
-                                <Space wrap size={8}>
-                                    {can('system.file.list.upload') && (
-                                        <Button
-                                            type="primary"
-                                            icon={<CloudUploadOutlined />}
-                                            onClick={openUploadModal}
-                                        >
-                                            上传文件
-                                        </Button>
-                                    )}
-                                    {can('system.file.list.move') && (
-                                        <Button
-                                            icon={<SwapOutlined />}
-                                            disabled={!hasSelection}
-                                            onClick={() => {
-                                                setTransferMode('move');
-                                                setTransferIds(selectedRowKeys);
-                                                setTargetGroupId(
-                                                    selectedGroupId,
-                                                );
-                                            }}
-                                        >
-                                            移动
-                                        </Button>
-                                    )}
-                                    {can('system.file.list.copy') && (
-                                        <Button
-                                            icon={<CopyOutlined />}
-                                            disabled={!hasSelection}
-                                            onClick={() => {
-                                                setTransferMode('copy');
-                                                setTransferIds(selectedRowKeys);
-                                                setTargetGroupId(
-                                                    selectedGroupId,
-                                                );
-                                            }}
-                                        >
-                                            复制
-                                        </Button>
-                                    )}
-                                    {can('system.file.list.delete') && (
-                                        <Popconfirm
-                                            title={`确认将选中的 ${selectedRowKeys.length} 个文件移入回收站？`}
-                                            okText="移入回收站"
-                                            cancelText="取消"
-                                            okButtonProps={{ danger: true }}
-                                            disabled={!hasSelection}
-                                            onConfirm={handleBatchDelete}
-                                        >
-                                            <Button
-                                                danger
-                                                icon={<DeleteOutlined />}
-                                                disabled={!hasSelection}
-                                            >
-                                                删除
-                                                {hasSelection
-                                                    ? ` (${selectedRowKeys.length})`
-                                                    : ''}
-                                            </Button>
-                                        </Popconfirm>
-                                    )}
-                                    {can('system.file.list.trashed') && (
-                                        <Badge
-                                            count={trashTotal}
-                                            size="small"
-                                            offset={[-4, 2]}
-                                        >
-                                            <Button
-                                                icon={<RestOutlined />}
-                                                onClick={() => {
-                                                    setTrashOpen(true);
-                                                    setTrashSelectedKeys([]);
-                                                    void loadTrashed(1);
-                                                }}
-                                            >
-                                                回收站
-                                            </Button>
-                                        </Badge>
-                                    )}
-                                    {activeGroup && (
-                                        <Tag
-                                            color="blue"
-                                            closable
-                                            style={{ marginInlineEnd: 0 }}
-                                            onClose={(e) => {
-                                                e.preventDefault();
-                                                selectGroup(0);
-                                            }}
-                                        >
-                                            当前分组：{activeGroup.name}
-                                        </Tag>
-                                    )}
-                                </Space>
+                              删除
+                              {hasSelection
+                                ? ` (${selectedRowKeys.length})`
+                                : ''}
+                            </Button>
+                          </Popconfirm>
+                        )}
+                        {can('system.file.list.trashed') && (
+                          <Badge
+                            count={trashTotal}
+                            size="small"
+                            offset={[-4, 2]}
+                          >
+                            <Button
+                              icon={<RestOutlined/>}
+                              onClick={() => {
+                                setTrashOpen(true);
+                                setTrashSelectedKeys([]);
+                                void loadTrashed(1);
+                              }}
+                            >
+                              回收站
+                            </Button>
+                          </Badge>
+                        )}
+                        {activeGroup && (
+                          <Tag
+                            color="blue"
+                            closable
+                            style={{marginInlineEnd: 0}}
+                            onClose={(e) => {
+                              e.preventDefault();
+                              selectGroup(0);
+                            }}
+                          >
+                            当前分组：{activeGroup.name}
+                          </Tag>
+                        )}
+                      </Space>
 
-                                <Space size={8}>
-                                    {viewMode === 'grid' &&
-                                        files.length > 0 && (
-                                            <Checkbox
-                                                checked={allCurrentPageSelected}
-                                                indeterminate={
-                                                    someCurrentPageSelected
-                                                }
-                                                onChange={(e) =>
-                                                    setSelectedRowKeys(
-                                                        e.target.checked
-                                                            ? files.map(
-                                                                  (f) => f.id,
-                                                              )
-                                                            : [],
-                                                    )
-                                                }
-                                            >
-                                                <span className="text-xs">
-                                                    全选
-                                                </span>
-                                            </Checkbox>
-                                        )}
-                                    <Segmented<ViewMode>
-                                        value={viewMode}
-                                        onChange={handleViewModeChange}
-                                        options={[
-                                            {
-                                                value: 'grid',
-                                                icon: <AppstoreOutlined />,
-                                                tooltip: '网格视图',
-                                            },
-                                            {
-                                                value: 'table',
-                                                icon: <BarsOutlined />,
-                                                tooltip: '列表视图',
-                                            },
-                                        ]}
-                                    />
-                                    <Tooltip title="刷新数据">
-                                        <Button
-                                            type="text"
-                                            icon={<ReloadOutlined />}
-                                            onClick={() => {
-                                                void loadFiles();
-                                                void loadGroups();
-                                                void loadTrashCount();
+                      <Space size={8}>
+                        {viewMode === 'grid' && files.length > 0 && (
+                          <Checkbox
+                            checked={allCurrentPageSelected}
+                            indeterminate={someCurrentPageSelected}
+                            onChange={(e) =>
+                              setSelectedRowKeys(
+                                e.target.checked
+                                  ? files.map((f) => f.id)
+                                  : [],
+                              )
+                            }
+                          >
+                            <span className="text-xs">全选</span>
+                          </Checkbox>
+                        )}
+                        <Segmented<ViewMode>
+                          value={viewMode}
+                          onChange={handleViewModeChange}
+                          options={[
+                            {
+                              value: 'grid',
+                              icon: <AppstoreOutlined/>,
+                              tooltip: '网格视图',
+                            },
+                            {
+                              value: 'table',
+                              icon: <BarsOutlined/>,
+                              tooltip: '列表视图',
+                            },
+                          ]}
+                        />
+                        <Tooltip title="刷新数据">
+                          <Button
+                            type="text"
+                            icon={<ReloadOutlined/>}
+                            onClick={() => {
+                              void loadFiles();
+                              void loadGroups();
+                              void loadTrashCount();
+                            }}
+                          />
+                        </Tooltip>
+                      </Space>
+                    </Flex>
+
+                    <Image.PreviewGroup>
+                      {viewMode === 'grid' ? (
+                        <Spin spinning={filesLoading}>
+                          {files.length === 0 ? (
+                            <div className="py-16">
+                              <Empty
+                                image={
+                                  Empty.PRESENTED_IMAGE_SIMPLE
+                                }
+                                description={
+                                  hasActiveFilters
+                                    ? '没有找到匹配的文件'
+                                    : '当前分组暂无文件'
+                                }
+                              />
+                            </div>
+                          ) : (
+                            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5">
+                              {files.map((file) => {
+                                const selected =
+                                  selectedRowKeys.includes(
+                                    file.id,
+                                  );
+                                const meta = getFileTypeMeta(
+                                  file.file_type,
+                                );
+
+                                return (
+                                  <div
+                                    key={file.id}
+                                    className="group relative flex flex-col overflow-hidden transition-colors"
+                                    style={{
+                                      borderRadius:
+                                      token.borderRadius,
+                                      border: `1px solid ${
+                                        selected
+                                          ? token.colorPrimary
+                                          : token.colorBorderSecondary
+                                      }`,
+                                      backgroundColor:
+                                      token.colorBgContainer,
+                                    }}
+                                  >
+                                    <div
+                                      className="relative flex aspect-[4/3] w-full cursor-pointer items-center justify-center overflow-hidden"
+                                      style={{
+                                        backgroundColor:
+                                          file.file_type ===
+                                          10
+                                            ? token.colorFillQuaternary
+                                            : meta.softBg,
+                                      }}
+                                      onClick={() =>
+                                        setDetailFile(
+                                          file,
+                                        )
+                                      }
+                                    >
+                                      {file.file_type ===
+                                      10 ? (
+                                        <div
+                                          className="h-full w-full"
+                                          onClick={(
+                                            e,
+                                          ) =>
+                                            e.stopPropagation()
+                                          }
+                                        >
+                                          <Image
+                                            src={
+                                              file.preview_url
+                                            }
+                                            alt={
+                                              file.file_name
+                                            }
+                                            width="100%"
+                                            height="100%"
+                                            styles={{
+                                              root: {
+                                                width: '100%',
+                                                height: '100%',
+                                                display:
+                                                  'block',
+                                              },
+                                              image: {
+                                                width: '100%',
+                                                height: '100%',
+                                                objectFit:
+                                                  'cover',
+                                              },
                                             }}
+                                          />
+                                        </div>
+                                      ) : (
+                                        <span
+                                          className="text-3xl"
+                                          style={{
+                                            color: meta.accent,
+                                          }}
+                                        >
+                                                                    {meta.icon}
+                                                                </span>
+                                      )}
+
+                                      <div
+                                        className={`absolute top-2 left-2 z-10 flex h-6 w-6 items-center justify-center rounded transition-opacity ${
+                                          selected
+                                            ? 'opacity-100'
+                                            : 'opacity-0 group-hover:opacity-100'
+                                        }`}
+                                        style={{
+                                          backgroundColor:
+                                          token.colorBgContainer,
+                                        }}
+                                        onClick={(
+                                          e,
+                                        ) => {
+                                          e.stopPropagation();
+                                          toggleFileSelection(
+                                            file.id,
+                                          );
+                                        }}
+                                      >
+                                        <Checkbox
+                                          checked={
+                                            selected
+                                          }
                                         />
-                                    </Tooltip>
-                                </Space>
-                            </Flex>
+                                      </div>
 
-                            <Image.PreviewGroup>
-                                {viewMode === 'grid' ? (
-                                    <Spin spinning={filesLoading}>
-                                        {files.length === 0 ? (
-                                            <div className="py-16">
-                                                <Empty
-                                                    image={
-                                                        Empty.PRESENTED_IMAGE_SIMPLE
-                                                    }
-                                                    description={
-                                                        hasActiveFilters
-                                                            ? '没有找到匹配的文件'
-                                                            : '当前分组暂无文件'
-                                                    }
-                                                />
-                                            </div>
-                                        ) : (
-                                            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5">
-                                                {files.map((file) => {
-                                                    const selected =
-                                                        selectedRowKeys.includes(
-                                                            file.id,
-                                                        );
-                                                    const meta =
-                                                        getFileTypeMeta(
-                                                            file.file_type,
-                                                        );
+                                      <div
+                                        className="absolute top-2 right-2 z-10 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100"
+                                        onClick={(e) =>
+                                          e.stopPropagation()
+                                        }
+                                      >
+                                        <Dropdown
+                                          trigger={[
+                                            'click',
+                                          ]}
+                                          placement="bottomRight"
+                                          menu={{
+                                            items: buildFileActionMenu(
+                                              file,
+                                            ),
+                                          }}
+                                        >
+                                          <Button
+                                            size="small"
+                                            aria-label="文件操作"
+                                            icon={
+                                              <MoreOutlined/>
+                                            }
+                                            style={{
+                                              width: 24,
+                                              height: 24,
+                                              padding: 0,
+                                            }}
+                                          />
+                                        </Dropdown>
+                                      </div>
+                                    </div>
 
-                                                    return (
-                                                        <div
-                                                            key={file.id}
-                                                            className="group relative flex flex-col overflow-hidden transition-colors"
-                                                            style={{
-                                                                borderRadius:
-                                                                    token.borderRadius,
-                                                                border: `1px solid ${
-                                                                    selected
-                                                                        ? token.colorPrimary
-                                                                        : token.colorBorderSecondary
-                                                                }`,
-                                                                backgroundColor:
-                                                                    token.colorBgContainer,
-                                                            }}
-                                                        >
-                                                            <div
-                                                                className="relative flex aspect-[4/3] w-full cursor-pointer items-center justify-center overflow-hidden"
-                                                                style={{
-                                                                    backgroundColor:
-                                                                        file.file_type ===
-                                                                        10
-                                                                            ? token.colorFillQuaternary
-                                                                            : meta.softBg,
-                                                                }}
-                                                                onClick={() =>
-                                                                    setDetailFile(
-                                                                        file,
-                                                                    )
-                                                                }
-                                                            >
-                                                                {file.file_type ===
-                                                                10 ? (
-                                                                    <div
-                                                                        className="h-full w-full"
-                                                                        onClick={(
-                                                                            e,
-                                                                        ) =>
-                                                                            e.stopPropagation()
-                                                                        }
-                                                                    >
-                                                                        <Image
-                                                                            src={
-                                                                                file.preview_url
-                                                                            }
-                                                                            alt={
-                                                                                file.file_name
-                                                                            }
-                                                                            width="100%"
-                                                                            height="100%"
-                                                                            styles={{
-                                                                                root: {
-                                                                                    width: '100%',
-                                                                                    height: '100%',
-                                                                                    display:
-                                                                                        'block',
-                                                                                },
-                                                                                image: {
-                                                                                    width: '100%',
-                                                                                    height: '100%',
-                                                                                    objectFit:
-                                                                                        'cover',
-                                                                                },
-                                                                            }}
-                                                                        />
-                                                                    </div>
-                                                                ) : (
-                                                                    <span
-                                                                        className="text-3xl"
-                                                                        style={{
-                                                                            color: meta.accent,
-                                                                        }}
-                                                                    >
-                                                                        {
-                                                                            meta.icon
-                                                                        }
-                                                                    </span>
-                                                                )}
-
-                                                                <div
-                                                                    className={`absolute top-2 left-2 z-10 flex h-6 w-6 items-center justify-center rounded transition-opacity ${
-                                                                        selected
-                                                                            ? 'opacity-100'
-                                                                            : 'opacity-0 group-hover:opacity-100'
-                                                                    }`}
-                                                                    style={{
-                                                                        backgroundColor:
-                                                                            token.colorBgContainer,
-                                                                    }}
-                                                                    onClick={(
-                                                                        e,
-                                                                    ) => {
-                                                                        e.stopPropagation();
-                                                                        toggleFileSelection(
-                                                                            file.id,
-                                                                        );
-                                                                    }}
-                                                                >
-                                                                    <Checkbox
-                                                                        checked={
-                                                                            selected
-                                                                        }
-                                                                    />
-                                                                </div>
-
-                                                                <div
-                                                                    className="absolute top-2 right-2 z-10 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100"
-                                                                    onClick={(
-                                                                        e,
-                                                                    ) =>
-                                                                        e.stopPropagation()
-                                                                    }
-                                                                >
-                                                                    <Dropdown
-                                                                        trigger={[
-                                                                            'click',
-                                                                        ]}
-                                                                        placement="bottomRight"
-                                                                        menu={{
-                                                                            items: buildFileActionMenu(
-                                                                                file,
-                                                                            ),
-                                                                        }}
-                                                                    >
-                                                                        <Button
-                                                                            size="small"
-                                                                            aria-label="文件操作"
-                                                                            icon={
-                                                                                <MoreOutlined />
-                                                                            }
-                                                                            style={{
-                                                                                width: 24,
-                                                                                height: 24,
-                                                                                padding: 0,
-                                                                            }}
-                                                                        />
-                                                                    </Dropdown>
-                                                                </div>
-                                                            </div>
-
-                                                            <div
-                                                                className="flex cursor-pointer flex-col gap-0.5 border-t px-2.5 py-2"
-                                                                style={{
-                                                                    borderColor:
-                                                                        token.colorBorderSecondary,
-                                                                }}
-                                                                onClick={() =>
-                                                                    setDetailFile(
-                                                                        file,
-                                                                    )
-                                                                }
-                                                            >
-                                                                <Typography.Text
-                                                                    ellipsis={{
-                                                                        tooltip:
-                                                                            file.file_name,
-                                                                    }}
-                                                                    className="text-[13px]"
-                                                                >
-                                                                    {
-                                                                        file.file_name
-                                                                    }
-                                                                </Typography.Text>
-                                                                <Typography.Text
-                                                                    type="secondary"
-                                                                    className="truncate text-xs tabular-nums"
-                                                                >
-                                                                    {file.file_ext
-                                                                        ? `${file.file_ext.toUpperCase()} · `
-                                                                        : ''}
-                                                                    {formatFileSize(
-                                                                        file.file_size,
-                                                                    )}
-                                                                </Typography.Text>
-                                                            </div>
-                                                        </div>
-                                                    );
-                                                })}
-                                            </div>
-                                        )}
-
-                                        {total > 0 && (
-                                            <div className="mt-4 flex justify-end">
-                                                <Pagination
-                                                    current={current}
-                                                    pageSize={pageSize}
-                                                    total={total}
-                                                    pageSizeOptions={[
-                                                        12, 20, 40, 80,
-                                                    ]}
-                                                    showSizeChanger
-                                                    showQuickJumper
-                                                    showTotal={(t) =>
-                                                        `共 ${t} 条`
-                                                    }
-                                                    onChange={(p, s) =>
-                                                        void loadFiles(
-                                                            selectedGroupId,
-                                                            p,
-                                                            s,
-                                                            fileKeyword,
-                                                            fileTypeFilter,
-                                                        )
-                                                    }
-                                                />
-                                            </div>
-                                        )}
-                                    </Spin>
-                                ) : (
-                                    <Table<SysFileRecord>
-                                        rowKey="id"
-                                        size="middle"
-                                        bordered
-                                        loading={filesLoading}
-                                        columns={fileColumns}
-                                        dataSource={files}
-                                        scroll={{ x: 760 }}
-                                        rowSelection={{
-                                            selectedRowKeys,
-                                            onChange: (keys) =>
-                                                setSelectedRowKeys(
-                                                    keys.map(Number),
-                                                ),
+                                    <div
+                                      className="flex cursor-pointer flex-col gap-0.5 border-t px-2.5 py-2"
+                                      style={{
+                                        borderColor:
+                                        token.colorBorderSecondary,
+                                      }}
+                                      onClick={() =>
+                                        setDetailFile(
+                                          file,
+                                        )
+                                      }
+                                    >
+                                      <Typography.Text
+                                        ellipsis={{
+                                          tooltip:
+                                          file.file_name,
                                         }}
-                                        pagination={{
-                                            current,
-                                            pageSize,
-                                            total,
-                                            pageSizeOptions: [12, 20, 40, 80],
-                                            showSizeChanger: true,
-                                            showQuickJumper: true,
-                                            showTotal: (t) => `共 ${t} 条`,
-                                            onChange: (p, s) =>
-                                                void loadFiles(
-                                                    selectedGroupId,
-                                                    p,
-                                                    s,
-                                                    fileKeyword,
-                                                    fileTypeFilter,
-                                                ),
-                                        }}
-                                    />
-                                )}
-                            </Image.PreviewGroup>
-                        </Flex>
-                    </Card>
+                                        className="text-[13px]"
+                                      >
+                                        {file.file_name}
+                                      </Typography.Text>
+                                      <Typography.Text
+                                        type="secondary"
+                                        className="truncate text-xs tabular-nums"
+                                      >
+                                        {file.file_ext
+                                          ? `${file.file_ext.toUpperCase()} · `
+                                          : ''}
+                                        {formatFileSize(
+                                          file.file_size,
+                                        )}
+                                      </Typography.Text>
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          )}
+
+                          {total > 0 && (
+                            <div className="mt-4 flex justify-end">
+                              <Pagination
+                                current={current}
+                                pageSize={pageSize}
+                                total={total}
+                                pageSizeOptions={[
+                                  12, 20, 40, 80,
+                                ]}
+                                showSizeChanger
+                                showQuickJumper
+                                showTotal={(t) => `共 ${t} 条`}
+                                onChange={(p, s) =>
+                                  void loadFiles(
+                                    selectedGroupId,
+                                    p,
+                                    s,
+                                    fileKeyword,
+                                    fileTypeFilter,
+                                  )
+                                }
+                              />
+                            </div>
+                          )}
+                        </Spin>
+                      ) : (
+                        <Table<SysFileRecord>
+                          rowKey="id"
+                          size="middle"
+                          loading={filesLoading}
+                          columns={fileColumns}
+                          dataSource={files}
+                          scroll={{x: 760}}
+                          rowSelection={{
+                            selectedRowKeys,
+                            onChange: (keys) =>
+                              setSelectedRowKeys(
+                                keys.map(Number),
+                              ),
+                          }}
+                          pagination={{
+                            current,
+                            pageSize,
+                            total,
+                            pageSizeOptions: [12, 20, 40, 80],
+                            showSizeChanger: true,
+                            showQuickJumper: true,
+                            showTotal: (t) => `共 ${t} 条`,
+                            onChange: (p, s) =>
+                              void loadFiles(
+                                selectedGroupId,
+                                p,
+                                s,
+                                fileKeyword,
+                                fileTypeFilter,
+                              ),
+                          }}
+                        />
+                      )}
+                    </Image.PreviewGroup>
+                  </AdminTableCard>
                 </Flex>
             </div>
 
@@ -2206,7 +2152,6 @@ export default function AdminFilesPage() {
                 <Table<SysFileRecord>
                     rowKey="id"
                     size="small"
-                    bordered
                     loading={trashLoading}
                     dataSource={trashedFiles}
                     rowSelection={{

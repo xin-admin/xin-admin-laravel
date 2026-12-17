@@ -6,13 +6,26 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-    --font-sans:
-        'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
-        'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
+    --font-sans: 'Instrument Sans', -apple-system, BlinkMacSystemFont, 'PingFang SC',
+    'Hiragino Sans GB', 'Microsoft YaHei', ui-sans-serif, system-ui,
+    sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
         'Noto Color Emoji';
 }
 
-/* Ant Design 表格列默认居中展示（显式传入 align 属性时由内联样式覆盖） */
+html {
+    color-scheme: light;
+}
+
+html.dark {
+    color-scheme: dark;
+}
+
+body {
+    margin: 0;
+    text-rendering: optimizeLegibility;
+}
+
+/* Ant Design 表格列默认居中展示（文本主列通过 align="left"、数值列通过 align="right" 覆盖） */
 .ant-table-wrapper .ant-table-container .ant-table-thead > tr > th,
 .ant-table-wrapper .ant-table-container .ant-table-thead > tr > td,
 .ant-table-wrapper .ant-table-container .ant-table-tbody > tr > th,
@@ -24,6 +37,36 @@
 .ant-table-wrapper .ant-table-container .ant-table-filter-column {
     justify-content: center;
     gap: 4px;
+}
+
+.ant-table-wrapper
+.ant-table-container
+.ant-table-thead
+> tr
+> th[style*='text-align: left']
+.ant-table-column-sorters,
+.ant-table-wrapper
+.ant-table-container
+.ant-table-thead
+> tr
+> th[style*='text-align: left']
+.ant-table-filter-column {
+    justify-content: flex-start;
+}
+
+.ant-table-wrapper
+.ant-table-container
+.ant-table-thead
+> tr
+> th[style*='text-align: right']
+.ant-table-column-sorters,
+.ant-table-wrapper
+.ant-table-container
+.ant-table-thead
+> tr
+> th[style*='text-align: right']
+.ant-table-filter-column {
+    justify-content: flex-end;
 }
 
 .ant-table-wrapper

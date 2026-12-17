@@ -19,14 +19,14 @@
             })();
         </script>
 
-        {{-- Inline style to set the HTML background color to match Ant Design light/dark mode --}}
+        {{-- Inline style to set the HTML background color to match XinAdmin light/dark mode --}}
         <style>
             html {
-                background-color: #ffffff;
+                background-color: #f8fafc;
             }
 
             html.dark {
-                background-color: #141414;
+                background-color: #09090b;
             }
         </style>
 

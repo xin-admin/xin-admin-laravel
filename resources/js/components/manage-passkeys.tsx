@@ -1,11 +1,11 @@
-import { KeyOutlined } from '@ant-design/icons';
-import { router } from '@inertiajs/react';
-import { Card, Empty, Flex } from 'antd';
-import { destroy } from '@/actions/Laravel/Passkeys/Http/Controllers/PasskeyRegistrationController';
+import {KeyOutlined} from '@ant-design/icons';
+import {router} from '@inertiajs/react';
+import {Card, Empty, Flex} from 'antd';
+import {destroy} from '@/actions/Laravel/Passkeys/Http/Controllers/PasskeyRegistrationController';
 import Heading from '@/components/heading';
 import PasskeyItem from '@/components/passkey-item';
 import PasskeyRegistration from '@/components/passkey-register';
-import type { Passkey } from '@/types/auth';
+import type {Passkey} from '@/types/auth';
 
 export type Props = {
     canManagePasskeys?: boolean;
@@ -31,7 +31,7 @@ export default function ManagePasskeys(props: Props) {
     }
 
     return (
-        <Flex vertical gap="large">
+      <Flex vertical gap={16}>
             <Heading
                 variant="small"
                 title="通行密钥"

@@ -1,9 +1,9 @@
-import { Head, router } from '@inertiajs/react';
-import { Alert, Button, Flex, Form } from 'antd';
-import { useState } from 'react';
+import {Head, router} from '@inertiajs/react';
+import {Alert, Button, Flex, Form} from 'antd';
+import {useState} from 'react';
 import TextLink from '@/components/text-link';
-import { logout } from '@/routes';
-import { send } from '@/routes/verification';
+import {logout} from '@/routes';
+import {send} from '@/routes/verification';
 
 export default function VerifyEmail({ status }: { status?: string }) {
     const [processing, setProcessing] = useState(false);
@@ -53,8 +53,13 @@ export default function VerifyEmail({ status }: { status?: string }) {
                 )
             )}
 
-            <Form layout="vertical" onFinish={submit} disabled={processing}>
-                <Flex vertical align="center" gap="middle">
+          <Form
+            layout="vertical"
+            size="large"
+            onFinish={submit}
+            disabled={processing}
+          >
+            <Flex vertical align="center" gap={14}>
                     <Button
                         type="primary"
                         htmlType="submit"

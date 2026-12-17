@@ -1,52 +1,50 @@
 import {
-    CheckCircleOutlined,
-    ClockCircleOutlined,
-    DeleteOutlined,
-    EditOutlined,
-    KeyOutlined,
-    PlusOutlined,
-    RedoOutlined,
-    SafetyCertificateOutlined,
+  CheckCircleOutlined,
+  ClockCircleOutlined,
+  DeleteOutlined,
+  EditOutlined,
+  KeyOutlined,
+  PlusOutlined,
+  RedoOutlined,
+  ReloadOutlined,
+  SafetyCertificateOutlined,
+  SearchOutlined,
 } from '@ant-design/icons';
-import { Head } from '@inertiajs/react';
-import type { TableColumnsType } from 'antd';
+import {Head} from '@inertiajs/react';
+import type {TableColumnsType} from 'antd';
 import {
-    App,
-    Avatar,
-    Button,
-    Col,
-    Flex,
-    Form,
-    Input,
-    Modal,
-    Row,
-    Select,
-    Space,
-    Switch,
-    Table,
-    Tag,
-    Tooltip,
-    Typography,
-    theme,
+  App,
+  Avatar,
+  Button,
+  Col,
+  Flex,
+  Form,
+  Input,
+  Modal,
+  Row,
+  Select,
+  Space,
+  Switch,
+  Table,
+  Tag,
+  theme,
+  Tooltip,
+  Typography,
 } from 'antd';
-import { useCallback, useMemo, useState } from 'react';
+import {useCallback, useMemo, useState} from 'react';
 import {
-    destroy,
-    disableTwoFactor,
-    index as fetchMembers,
-    resetPassword,
-    store,
-    update,
+  destroy,
+  disableTwoFactor,
+  index as fetchMembers,
+  resetPassword,
+  store,
+  update,
 } from '@/actions/App/Http/Controllers/Admin/MemberController';
-import {
-    TableActions,
-    TableToolbar,
-    useTableColumns,
-} from '@/components/admin';
-import { useAdminAuth } from '@/hooks/use-admin-auth';
-import { useAdminTable } from '@/hooks/use-admin-table';
-import { adminHttp, formatDateTime } from '@/lib/admin-http';
-import type { MemberRecord, PaginatedResponse } from '@/types';
+import {AdminFilterCard, AdminTableCard, TableActions, TableToolbar, useTableColumns,} from '@/components/admin';
+import {useAdminAuth} from '@/hooks/use-admin-auth';
+import {useAdminTable} from '@/hooks/use-admin-table';
+import {adminHttp, formatDateTime} from '@/lib/admin-http';
+import type {MemberRecord, PaginatedResponse} from '@/types';
 
 type MemberQueryParams = {
     email_verified?: string;
@@ -197,13 +195,17 @@ export default function AdminMembersPage() {
             {
                 title: 'ID',
                 dataIndex: 'id',
-                width: 80,
+              width: 72,
                 sorter: true,
+              render: (id: number) => (
+                <span className="tabular-nums">{id}</span>
+              ),
             },
             {
                 title: '用户名称',
                 dataIndex: 'name',
-                width: 180,
+              align: 'left',
+              width: 185,
                 sorter: true,
                 render: (name: string) => (
                     <Space size={8}>
@@ -224,6 +226,7 @@ export default function AdminMembersPage() {
             {
                 title: '邮箱',
                 dataIndex: 'email',
+              align: 'left',
                 ellipsis: true,
                 render: (email: string) => (
                     <Typography.Text copyable>{email}</Typography.Text>
@@ -286,7 +289,11 @@ export default function AdminMembersPage() {
                 dataIndex: 'created_at',
                 width: 165,
                 sorter: true,
-                render: (value: string) => formatDateTime(value),
+              render: (value: string) => (
+                <span className="tabular-nums">
+                        {formatDateTime(value)}
+                    </span>
+              ),
             },
             {
                 title: '操作',
@@ -372,37 +379,31 @@ export default function AdminMembersPage() {
             <Head title="前台用户" />
 
             <Flex vertical gap={16}>
-                <Flex justify="space-between" align="center" wrap gap={12}>
-                    <div>
-                        <Typography.Title level={4} style={{ margin: 0 }}>
-                            前台用户管理
-                        </Typography.Title>
-                        <Typography.Text type="secondary">
-                            管理应用前台注册用户、邮箱验证状态及登录安全配置
-                        </Typography.Text>
-                    </div>
-                    {can('member.create') && (
-                        <Button
-                            type="primary"
-                            icon={<PlusOutlined />}
-                            onClick={openCreate}
-                        >
-                            新增用户
-                        </Button>
-                    )}
-                </Flex>
-
-                <TableToolbar
-                    keyword={table.keyword}
-                    keywordPlaceholder="搜索用户名称 / 邮箱"
-                    onKeywordChange={table.setKeyword}
-                    onSearch={(val) => void table.searchByKeyword(val)}
-                    left={
-                        <Space wrap>
+              <AdminFilterCard>
+                <Form layout="inline" className="gap-y-2.5">
+                  <Form.Item label="关键词" className="mb-0!">
+                    <Input
+                      allowClear
+                      placeholder="用户名称 / 邮箱"
+                      style={{width: 220}}
+                      value={table.keyword}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        table.setKeyword(val);
+                        if (val === '') {
+                          void table.searchByKeyword('');
+                        }
+                      }}
+                      onPressEnter={() =>
+                        void table.searchByKeyword(table.keyword)
+                      }
+                    />
+                  </Form.Item>
+                  <Form.Item label="邮箱验证" className="mb-0!">
                             <Select
                                 allowClear
-                                placeholder="邮箱验证状态"
-                                style={{ width: 140 }}
+                                placeholder="全部状态"
+                                style={{width: 120}}
                                 value={table.params.email_verified}
                                 options={[
                                     { label: '已验证', value: '1' },
@@ -414,10 +415,12 @@ export default function AdminMembersPage() {
                                     })
                                 }
                             />
+                  </Form.Item>
+                  <Form.Item label="两步验证" className="mb-0!">
                             <Select
                                 allowClear
-                                placeholder="两步验证"
-                                style={{ width: 130 }}
+                                placeholder="全部状态"
+                                style={{width: 120}}
                                 value={table.params.two_factor}
                                 options={[
                                     { label: '已开启', value: '1' },
@@ -429,28 +432,62 @@ export default function AdminMembersPage() {
                                     })
                                 }
                             />
-                            <Button onClick={() => void table.reset()}>
-                                重置
-                            </Button>
-                        </Space>
-                    }
-                    onReload={() => void table.reload()}
-                    density={table.density}
-                    onDensityChange={table.setDensity}
-                    bordered={table.bordered}
-                    onBorderedChange={table.setBordered}
-                    columnOptions={columnOptions}
-                    hiddenColumnKeys={hiddenKeys}
-                    onToggleColumn={toggleColumn}
-                    onResetColumns={resetColumns}
+                  </Form.Item>
+                  <Form.Item className="mb-0!">
+                    <Space size={8}>
+                      <Button
+                        type="primary"
+                        icon={<SearchOutlined/>}
+                        onClick={() =>
+                          void table.searchByKeyword(
+                            table.keyword,
+                          )
+                        }
+                      >
+                        搜索
+                      </Button>
+                      <Button
+                        icon={<ReloadOutlined/>}
+                        onClick={() => void table.reset()}
+                      >
+                        重置
+                      </Button>
+                    </Space>
+                  </Form.Item>
+                </Form>
+              </AdminFilterCard>
+
+              <AdminTableCard>
+                <TableToolbar
+                  left={
+                    can('member.create') && (
+                      <Button
+                        type="primary"
+                        icon={<PlusOutlined/>}
+                        onClick={openCreate}
+                      >
+                        新增用户
+                      </Button>
+                    )
+                  }
+                  onReload={() => void table.reload()}
+                  density={table.density}
+                  onDensityChange={table.setDensity}
+                  bordered={table.bordered}
+                  onBorderedChange={table.setBordered}
+                  columnOptions={columnOptions}
+                  hiddenColumnKeys={hiddenKeys}
+                  onToggleColumn={toggleColumn}
+                  onResetColumns={resetColumns}
                 />
 
                 <Table<MemberRecord>
-                    {...table.tableProps}
-                    rowKey="id"
-                    columns={visibleColumns}
-                    scroll={{ x: 980 }}
+                  {...table.tableProps}
+                  rowKey="id"
+                  columns={visibleColumns}
+                  scroll={{x: 980}}
                 />
+              </AdminTableCard>
             </Flex>
 
             <Modal
@@ -462,7 +499,11 @@ export default function AdminMembersPage() {
                 onCancel={() => setModalOpen(false)}
                 destroyOnHidden
             >
-                <Form<MemberFormValues> form={form} layout="vertical">
+              <Form<MemberFormValues>
+                form={form}
+                layout="vertical"
+                className="mt-3"
+              >
                     <Form.Item
                         name="name"
                         label="用户名称"
@@ -565,6 +606,7 @@ export default function AdminMembersPage() {
                 <Form<ResetPasswordFormValues>
                     form={resetForm}
                     layout="vertical"
+                    className="mt-3"
                 >
                     <Form.Item
                         name="password"

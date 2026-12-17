@@ -1,12 +1,13 @@
-import { LockOutlined, UserOutlined } from '@ant-design/icons';
-import { Head, Link, router, setLayoutProps } from '@inertiajs/react';
-import { Alert, Button, Checkbox, Flex, Form, Input, Typography } from 'antd';
-import { useEffect, useState } from 'react';
+import {LockOutlined, MailOutlined} from '@ant-design/icons';
+import {Head, router, setLayoutProps} from '@inertiajs/react';
+import {Alert, Button, Checkbox, Flex, Form, Input, Typography} from 'antd';
+import {useEffect, useState} from 'react';
 import PasskeyVerify from '@/components/passkey-verify';
-import { useSiteConfig } from '@/hooks/use-site-config';
-import { register } from '@/routes';
-import { store } from '@/routes/login';
-import { request } from '@/routes/password';
+import TextLink from '@/components/text-link';
+import {useSiteConfig} from '@/hooks/use-site-config';
+import {register} from '@/routes';
+import {store} from '@/routes/login';
+import {request} from '@/routes/password';
 
 type Props = {
     status?: string;
@@ -75,10 +76,12 @@ export default function Login({ status, canResetPassword }: Props) {
             <Form<LoginValues>
                 form={form}
                 layout="vertical"
+                size="large"
                 initialValues={{ remember: false }}
                 validateTrigger={['onChange', 'onBlur']}
                 onFinish={submit}
                 disabled={processing}
+                requiredMark={false}
             >
                 <Form.Item
                     label="邮箱"
@@ -92,8 +95,10 @@ export default function Login({ status, canResetPassword }: Props) {
                 >
                     <Input
                         type="email"
+                        autoFocus
+                        autoComplete="email"
                         placeholder="email@example.com"
-                        prefix={<UserOutlined />}
+                        prefix={<MailOutlined/>}
                     />
                 </Form.Item>
 
@@ -109,34 +114,43 @@ export default function Login({ status, canResetPassword }: Props) {
                     />
                 </Form.Item>
 
-                <Flex align="center" justify="space-between" gap="small" wrap>
+              <Flex
+                align="center"
+                justify="space-between"
+                gap="small"
+                wrap
+                style={{marginBottom: 20}}
+              >
                     <Form.Item
                         name="remember"
                         valuePropName="checked"
-                        className="mb-0!"
+                        style={{marginBottom: 0}}
                     >
                         <Checkbox>记住我</Checkbox>
                     </Form.Item>
                     {canResetPassword && (
-                        <Link href={request()}>忘记密码？</Link>
+                      <TextLink href={request()}>忘记密码？</TextLink>
                     )}
                 </Flex>
 
+              <Form.Item style={{marginBottom: 0}}>
                 <Button
-                    className="my-4"
-                    type="primary"
-                    htmlType="submit"
-                    block
-                    loading={processing}
-                    disabled={processing}
+                  type="primary"
+                  htmlType="submit"
+                  block
+                  loading={processing}
+                  disabled={processing}
                 >
-                    登录
+                  登录
                 </Button>
+              </Form.Item>
             </Form>
 
-            <Typography.Text type="secondary" className="text-center">
-                还没有账号？ <Link href={register()}>立即注册</Link>
+          <div className="mt-4 text-center">
+            <Typography.Text type="secondary" style={{fontSize: 13}}>
+              还没有账号？ <TextLink href={register()}>立即注册</TextLink>
             </Typography.Text>
+          </div>
         </>
     );
 }

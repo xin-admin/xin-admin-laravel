@@ -1,9 +1,9 @@
-import { LockOutlined, MailOutlined } from '@ant-design/icons';
-import { Head, router } from '@inertiajs/react';
-import { Alert, Button, Form, Input } from 'antd';
-import { useState } from 'react';
+import {LockOutlined, MailOutlined} from '@ant-design/icons';
+import {Head, router} from '@inertiajs/react';
+import {Alert, Button, Form, Input} from 'antd';
+import {useState} from 'react';
 import PasswordInput from '@/components/password-input';
-import { update } from '@/routes/password';
+import {update} from '@/routes/password';
 
 type Props = {
     token: string;
@@ -83,10 +83,12 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
             <Form
                 form={form}
                 layout="vertical"
+                size="large"
                 initialValues={{ email }}
                 validateTrigger={['onChange', 'onBlur']}
                 onFinish={submit}
                 disabled={processing}
+                requiredMark={false}
                 noValidate
             >
                 <Form.Item label="邮箱" name="email">
@@ -137,15 +139,17 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
                     />
                 </Form.Item>
 
+              <Form.Item style={{marginBottom: 0}}>
                 <Button
-                    type="primary"
-                    htmlType="submit"
-                    block
-                    loading={processing}
-                    data-test="reset-password-button"
+                  type="primary"
+                  htmlType="submit"
+                  block
+                  loading={processing}
+                  data-test="reset-password-button"
                 >
-                    重置密码
+                  重置密码
                 </Button>
+              </Form.Item>
             </Form>
         </>
     );

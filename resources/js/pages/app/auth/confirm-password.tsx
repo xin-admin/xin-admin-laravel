@@ -1,13 +1,13 @@
-import { LockOutlined } from '@ant-design/icons';
-import { Head, router } from '@inertiajs/react';
-import { Button, Form } from 'antd';
-import { useState } from 'react';
+import {LockOutlined} from '@ant-design/icons';
+import {Head, router} from '@inertiajs/react';
+import {Button, Form} from 'antd';
+import {useState} from 'react';
 import PasskeyVerify from '@/components/passkey-verify';
 import PasswordInput from '@/components/password-input';
-import { store } from '@/routes/password/confirm';
+import {store} from '@/routes/password/confirm';
 import {
-    index as confirmOptions,
-    store as confirmStore,
+  index as confirmOptions,
+  store as confirmStore,
 } from '@/actions/Laravel/Passkeys/Http/Controllers/PasskeyConfirmationController';
 
 type ConfirmPasswordValues = { password: string };
@@ -56,9 +56,11 @@ export default function ConfirmPassword() {
             <Form
                 form={form}
                 layout="vertical"
+                size="large"
                 validateTrigger={['onChange', 'onBlur']}
                 onFinish={submit}
                 disabled={processing}
+                requiredMark={false}
             >
                 <Form.Item
                     label="密码"
@@ -73,15 +75,17 @@ export default function ConfirmPassword() {
                     />
                 </Form.Item>
 
+              <Form.Item style={{marginBottom: 0}}>
                 <Button
-                    type="primary"
-                    htmlType="submit"
-                    block
-                    loading={processing}
-                    data-test="confirm-password-button"
+                  type="primary"
+                  htmlType="submit"
+                  block
+                  loading={processing}
+                  data-test="confirm-password-button"
                 >
-                    确认密码
+                  确认密码
                 </Button>
+              </Form.Item>
             </Form>
         </>
     );

@@ -1,68 +1,65 @@
 import {
-    ApartmentOutlined,
-    BankOutlined,
-    DeleteOutlined,
-    EditOutlined,
-    MenuFoldOutlined,
-    MenuUnfoldOutlined,
-    PlusOutlined,
-    RedoOutlined,
-    ReloadOutlined,
-    SearchOutlined,
-    TeamOutlined,
-    UserOutlined,
+  ApartmentOutlined,
+  BankOutlined,
+  DeleteOutlined,
+  EditOutlined,
+  MenuFoldOutlined,
+  MenuUnfoldOutlined,
+  PlusOutlined,
+  RedoOutlined,
+  ReloadOutlined,
+  SearchOutlined,
+  TeamOutlined,
+  UserOutlined,
 } from '@ant-design/icons';
-import { Head } from '@inertiajs/react';
-import type { TableColumnsType, TreeDataNode, TreeSelectProps } from 'antd';
+import {Head} from '@inertiajs/react';
+import type {TableColumnsType, TreeDataNode, TreeSelectProps} from 'antd';
 import {
-    App,
-    Avatar,
-    Badge,
-    Button,
-    Card,
-    Col,
-    Empty,
-    Flex,
-    Form,
-    Input,
-    Modal,
-    Radio,
-    Row,
-    Select,
-    Space,
-    Spin,
-    Table,
-    Tag,
-    Tooltip,
-    Tree,
-    TreeSelect,
-    theme,
+  App,
+  Avatar,
+  Button,
+  Col,
+  Empty,
+  Flex,
+  Form,
+  Input,
+  Modal,
+  Radio,
+  Row,
+  Select,
+  Space,
+  Spin,
+  Table,
+  Tag,
+  theme,
+  Tooltip,
+  Tree,
+  TreeSelect,
+  Typography,
 } from 'antd';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import {useCallback, useEffect, useMemo, useState} from 'react';
 import {
-    depts as fetchDeptOptions,
-    destroy,
-    index as fetchUsers,
-    resetPassword,
-    roles as fetchRoleOptions,
-    store,
-    update,
+  depts as fetchDeptOptions,
+  destroy,
+  index as fetchUsers,
+  resetPassword,
+  roles as fetchRoleOptions,
+  store,
+  update,
 } from '@/actions/App/Http/Controllers/Admin/AdminUserController';
 import {
-    TableActions,
-    TableToolbar,
-    useTableColumns,
+  AdminFilterCard,
+  AdminSidePanel,
+  AdminStatusBadge,
+  AdminTableCard,
+  TableActions,
+  TableToolbar,
+  useTableColumns,
 } from '@/components/admin';
-import { useAdminAuth } from '@/hooks/use-admin-auth';
-import type { TableDensity } from '@/hooks/use-admin-table';
-import { adminHttp, formatDateTime } from '@/lib/admin-http';
-import type {
-    AdminRecord,
-    ApiResponse,
-    DeptOptionNode,
-    PaginatedResponse,
-    RoleOption,
-} from '@/types';
+import {useAdminAuth} from '@/hooks/use-admin-auth';
+import type {TableDensity} from '@/hooks/use-admin-table';
+import {adminHttp, formatDateTime} from '@/lib/admin-http';
+import type {AdminRecord, ApiResponse, DeptOptionNode, PaginatedResponse, RoleOption,} from '@/types';
 
 type DeptTreeSelectData = NonNullable<TreeSelectProps['treeData']>;
 
@@ -155,7 +152,7 @@ export default function AdminUsersPage() {
     const [statusFilter, setStatusFilter] = useState<number | undefined>();
 
     const [density, setDensity] = useState<TableDensity>('middle');
-    const [bordered, setBordered] = useState(true);
+  const [bordered, setBordered] = useState(false);
 
     const [roleOptions, setRoleOptions] = useState<RoleOption[]>([]);
     const [deptTree, setDeptTree] = useState<DeptOptionNode[]>([]);
@@ -174,14 +171,6 @@ export default function AdminUsersPage() {
     const [resetForm] = Form.useForm();
 
     const canViewDepts = can('system.user.dept');
-
-    const cardHeaderStyle = useMemo(
-        () => ({
-            backgroundColor: token.colorFillAlter,
-            borderBottom: `1px solid ${token.colorBorderSecondary}`,
-        }),
-        [token.colorFillAlter, token.colorBorderSecondary],
-    );
 
     const roleMap = useMemo(() => {
         const map: Record<number, string> = {};
@@ -470,11 +459,19 @@ export default function AdminUsersPage() {
 
     const columns = useMemo<TableColumnsType<AdminRecord>>(
         () => [
-            { title: 'ID', dataIndex: 'id', width: 65, align: 'center' },
+          {
+            title: 'ID',
+            dataIndex: 'id',
+            width: 65,
+            align: 'center',
+            render: (id: number) => (
+              <span className="tabular-nums">{id}</span>
+            ),
+          },
             {
                 title: '头像',
                 dataIndex: 'avatar_url',
-                width: 68,
+              width: 64,
                 align: 'center',
                 render: (url: string) => (
                     <Avatar
@@ -484,8 +481,21 @@ export default function AdminUsersPage() {
                     />
                 ),
             },
-            { title: '用户名', dataIndex: 'username', width: 120 },
-            { title: '昵称', dataIndex: 'nickname', width: 115 },
+          {
+            title: '用户名',
+            dataIndex: 'username',
+            align: 'left',
+            width: 120,
+            render: (username: string) => (
+              <Typography.Text strong>{username}</Typography.Text>
+            ),
+          },
+          {
+            title: '昵称',
+            dataIndex: 'nickname',
+            align: 'left',
+            width: 115,
+          },
             {
                 title: '部门',
                 dataIndex: 'dept_id',
@@ -509,8 +519,21 @@ export default function AdminUsersPage() {
                     </Space>
                 ),
             },
-            { title: '手机号', dataIndex: 'mobile', width: 125 },
-            { title: '邮箱', dataIndex: 'email', width: 180, ellipsis: true },
+          {
+            title: '手机号',
+            dataIndex: 'mobile',
+            width: 125,
+            render: (mobile: string) => (
+              <span className="tabular-nums">{mobile || '-'}</span>
+            ),
+          },
+          {
+            title: '邮箱',
+            dataIndex: 'email',
+            align: 'left',
+            width: 185,
+            ellipsis: true,
+          },
             {
                 title: '性别',
                 dataIndex: 'sex',
@@ -523,18 +546,17 @@ export default function AdminUsersPage() {
                 dataIndex: 'status',
                 width: 85,
                 align: 'center',
-                render: (status: number) =>
-                    status === 1 ? (
-                        <Badge status="success" text="正常" />
-                    ) : (
-                        <Badge status="error" text="停用" />
-                    ),
+              render: (status: number) => (
+                <AdminStatusBadge active={status === 1}/>
+              ),
             },
             {
                 title: '创建时间',
                 dataIndex: 'created_at',
-                width: 160,
-                render: (v: string) => formatDateTime(v),
+              width: 165,
+              render: (v: string) => (
+                <span className="tabular-nums">{formatDateTime(v)}</span>
+              ),
             },
             {
                 title: '操作',
@@ -607,18 +629,9 @@ export default function AdminUsersPage() {
 
             <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
                 {canViewDepts && (
-                    <Card
-                        size="small"
-                        variant="outlined"
-                        className="w-full shrink-0 lg:w-64"
-                        title={
-                            <Space size={6}>
-                                <ApartmentOutlined
-                                    style={{ color: token.colorPrimary }}
-                                />
-                                <span>组织部门</span>
-                            </Space>
-                        }
+                  <AdminSidePanel
+                    title="组织部门"
+                    icon={<ApartmentOutlined/>}
                         extra={
                             <Space size={2}>
                                 <Tooltip
@@ -655,10 +668,6 @@ export default function AdminUsersPage() {
                                 </Tooltip>
                             </Space>
                         }
-                        styles={{
-                            header: cardHeaderStyle,
-                            body: { padding: 12 },
-                        }}
                     >
                         <Flex vertical gap={10}>
                             <Input
@@ -675,7 +684,7 @@ export default function AdminUsersPage() {
                                 onChange={(e) => setDeptKeyword(e.target.value)}
                             />
 
-                            <div className="max-h-[600px] min-h-48 overflow-y-auto">
+                          <div className="max-h-[600px] min-h-48">
                                 <Spin spinning={deptLoading} size="small">
                                     {deptNavTreeData.length > 0 ? (
                                         <Tree
@@ -715,24 +724,32 @@ export default function AdminUsersPage() {
                                 </Spin>
                             </div>
                         </Flex>
-                    </Card>
+                  </AdminSidePanel>
                 )}
 
                 <Flex vertical gap={16} className="min-w-0 flex-1">
                     {/* 查询表单区 */}
-                    <Card
-                        size="small"
-                        variant="outlined"
-                        styles={{ body: { padding: '14px 16px' } }}
-                    >
-                        <Form layout="inline" className="gap-y-3">
+                  <AdminFilterCard>
+                    <Form layout="inline" className="gap-y-2.5">
                             <Form.Item label="关键词" className="mb-0!">
                                 <Input
                                     allowClear
                                     placeholder="用户名 / 昵称 / 邮箱 / 手机"
                                     style={{ width: 220 }}
                                     value={keyword}
-                                    onChange={(e) => setKeyword(e.target.value)}
+                                    onChange={(e) => {
+                                      const val = e.target.value;
+                                      setKeyword(val);
+                                      if (val === '') {
+                                        void loadList(
+                                          1,
+                                          pageSize,
+                                          '',
+                                          deptFilter,
+                                          statusFilter,
+                                        );
+                                      }
+                                    }}
                                     onPressEnter={() =>
                                         void loadList(
                                             1,
@@ -792,86 +809,78 @@ export default function AdminUsersPage() {
                                 </Space>
                             </Form.Item>
                         </Form>
-                    </Card>
+                  </AdminFilterCard>
 
                     {/* 表格主区域 */}
-                    <Card
-                        size="small"
-                        variant="outlined"
-                        styles={{ body: { padding: 16 } }}
-                    >
-                        <Flex vertical gap={14}>
-                            <TableToolbar
-                                left={
-                                    <Space wrap size={8}>
-                                        {can('system.user.create') && (
-                                            <Button
-                                                type="primary"
-                                                icon={<PlusOutlined />}
-                                                onClick={openCreate}
-                                            >
-                                                新增管理员
-                                            </Button>
-                                        )}
-                                        {deptFilter !== undefined &&
-                                            deptMap[deptFilter] && (
-                                                <Tag
-                                                    color="blue"
-                                                    closable
-                                                    style={{
-                                                        marginInlineEnd: 0,
-                                                    }}
-                                                    onClose={(e) => {
-                                                        e.preventDefault();
-                                                        handleSelectDept(
-                                                            undefined,
-                                                        );
-                                                    }}
-                                                >
-                                                    当前部门：
-                                                    {deptMap[deptFilter]}
-                                                </Tag>
-                                            )}
-                                    </Space>
-                                }
-                                onReload={() => void loadList()}
-                                density={density}
-                                onDensityChange={setDensity}
-                                bordered={bordered}
-                                onBorderedChange={setBordered}
-                                columnOptions={columnOptions}
-                                hiddenColumnKeys={hiddenKeys}
-                                onToggleColumn={toggleColumn}
-                                onResetColumns={resetColumns}
-                            />
-
-                            <Table<AdminRecord>
-                                rowKey="id"
-                                size={density}
-                                bordered={bordered}
-                                loading={loading}
-                                columns={visibleColumns}
-                                dataSource={records}
-                                scroll={{ x: 1320 }}
-                                pagination={{
-                                    current,
-                                    pageSize,
-                                    total,
-                                    showSizeChanger: true,
-                                    showQuickJumper: true,
-                                    showTotal: (t) => `共 ${t} 条`,
-                                    onChange: (p, s) =>
-                                        void loadList(
-                                            p,
-                                            s,
-                                            keyword,
-                                            deptFilter,
-                                            statusFilter,
-                                        ),
+                  <AdminTableCard>
+                    <TableToolbar
+                      left={
+                        <Space wrap size={8}>
+                          {can('system.user.create') && (
+                            <Button
+                              type="primary"
+                              icon={<PlusOutlined/>}
+                              onClick={openCreate}
+                            >
+                              新增管理员
+                            </Button>
+                          )}
+                          {deptFilter !== undefined &&
+                            deptMap[deptFilter] && (
+                              <Tag
+                                color="blue"
+                                closable
+                                style={{
+                                  marginInlineEnd: 0,
                                 }}
-                            />
-                        </Flex>
-                    </Card>
+                                onClose={(e) => {
+                                  e.preventDefault();
+                                  handleSelectDept(undefined);
+                                }}
+                              >
+                                当前部门：
+                                {deptMap[deptFilter]}
+                              </Tag>
+                            )}
+                        </Space>
+                      }
+                      onReload={() => void loadList()}
+                      density={density}
+                      onDensityChange={setDensity}
+                      bordered={bordered}
+                      onBorderedChange={setBordered}
+                      columnOptions={columnOptions}
+                      hiddenColumnKeys={hiddenKeys}
+                      onToggleColumn={toggleColumn}
+                      onResetColumns={resetColumns}
+                    />
+
+                    <Table<AdminRecord>
+                      rowKey="id"
+                      size={density}
+                      bordered={bordered}
+                      loading={loading}
+                      columns={visibleColumns}
+                      dataSource={records}
+                      scroll={{x: 1320}}
+                      pagination={{
+                        current,
+                        pageSize,
+                        total,
+                        showSizeChanger: true,
+                        showQuickJumper: true,
+                        showTotal: (t) => `共 ${t} 条`,
+                        onChange: (p, s) =>
+                          void loadList(
+                            p,
+                            s,
+                            keyword,
+                            deptFilter,
+                            statusFilter,
+                          ),
+                      }}
+                    />
+                  </AdminTableCard>
                 </Flex>
             </div>
 

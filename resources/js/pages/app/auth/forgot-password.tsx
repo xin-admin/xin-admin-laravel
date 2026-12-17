@@ -1,10 +1,10 @@
-import { MailOutlined } from '@ant-design/icons';
-import { Head, router } from '@inertiajs/react';
-import { Alert, Button, Flex, Form, Input, Typography } from 'antd';
-import { useState } from 'react';
+import {MailOutlined} from '@ant-design/icons';
+import {Head, router} from '@inertiajs/react';
+import {Alert, Button, Flex, Form, Input, Typography} from 'antd';
+import {useState} from 'react';
 import TextLink from '@/components/text-link';
-import { login } from '@/routes';
-import { email } from '@/routes/password';
+import {login} from '@/routes';
+import {email} from '@/routes/password';
 
 type ForgotPasswordValues = { email: string };
 
@@ -51,13 +51,15 @@ export default function ForgotPassword({ status }: { status?: string }) {
                 />
             )}
 
-            <Flex vertical gap="large">
+          <Flex vertical gap={16}>
                 <Form
                     form={form}
                     layout="vertical"
+                    size="large"
                     validateTrigger={['onChange', 'onBlur']}
                     onFinish={submit}
                     disabled={processing}
+                    requiredMark={false}
                     noValidate
                 >
                     <Form.Item
@@ -86,23 +88,24 @@ export default function ForgotPassword({ status }: { status?: string }) {
                         />
                     </Form.Item>
 
+                  <Form.Item style={{marginBottom: 0}}>
                     <Button
-                        type="primary"
-                        htmlType="submit"
-                        block
-                        loading={processing}
-                        data-test="email-password-reset-link-button"
+                      type="primary"
+                      htmlType="submit"
+                      block
+                      loading={processing}
+                      data-test="email-password-reset-link-button"
                     >
-                        发送重置链接
+                      发送重置链接
                     </Button>
+                  </Form.Item>
                 </Form>
 
-                <Typography.Text
-                    type="secondary"
-                    style={{ textAlign: 'center' }}
-                >
-                    或者返回 <TextLink href={login()}>登录</TextLink>
-                </Typography.Text>
+            <div className="text-center">
+              <Typography.Text type="secondary" style={{fontSize: 13}}>
+                或者返回 <TextLink href={login()}>登录</TextLink>
+              </Typography.Text>
+            </div>
             </Flex>
         </>
     );

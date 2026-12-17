@@ -1,8 +1,8 @@
-import { Head, router, setLayoutProps } from '@inertiajs/react';
-import { Button, Flex, Form, Input, Typography } from 'antd';
-import { useMemo, useState } from 'react';
-import { OTP_MAX_LENGTH } from '@/hooks/use-two-factor-auth';
-import { store } from '@/routes/two-factor/login';
+import {Head, router, setLayoutProps} from '@inertiajs/react';
+import {Button, Flex, Form, Input, Typography} from 'antd';
+import {useMemo, useState} from 'react';
+import {OTP_MAX_LENGTH} from '@/hooks/use-two-factor-auth';
+import {store} from '@/routes/two-factor/login';
 
 type ChallengeValues = {
     code?: string;
@@ -79,9 +79,11 @@ export default function TwoFactorChallenge() {
             <Form
                 form={form}
                 layout="vertical"
+                size="large"
                 validateTrigger={['onChange', 'onBlur']}
                 onFinish={submit}
                 disabled={processing}
+                requiredMark={false}
             >
                 {showRecoveryInput ? (
                     <Form.Item
@@ -135,7 +137,7 @@ export default function TwoFactorChallenge() {
                     </Form.Item>
                 )}
 
-                <Flex vertical gap="middle">
+              <Flex vertical gap={14}>
                     <Button
                         type="primary"
                         htmlType="submit"
@@ -144,19 +146,21 @@ export default function TwoFactorChallenge() {
                     >
                         继续
                     </Button>
-                    <Typography.Text
-                        type="secondary"
-                        style={{ textAlign: 'center' }}
+                <div className="text-center">
+                  <Typography.Text
+                    type="secondary"
+                    style={{fontSize: 13}}
+                  >
+                    或者
+                    <Button
+                      type="link"
+                      size="small"
+                      onClick={toggleRecoveryMode}
                     >
-                        或者
-                        <Button
-                            type="link"
-                            size="small"
-                            onClick={toggleRecoveryMode}
-                        >
-                            {authConfigContent.toggleText}
-                        </Button>
-                    </Typography.Text>
+                      {authConfigContent.toggleText}
+                    </Button>
+                  </Typography.Text>
+                </div>
                 </Flex>
             </Form>
         </>

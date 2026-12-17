@@ -1,25 +1,26 @@
 import {
-    BorderOutlined,
-    BorderlessTableOutlined,
-    ColumnHeightOutlined,
-    ReloadOutlined,
-    SettingOutlined,
+  BorderlessTableOutlined,
+  BorderOutlined,
+  ColumnHeightOutlined,
+  ReloadOutlined,
+  SettingOutlined,
 } from '@ant-design/icons';
 import {
-    Button,
-    Checkbox,
-    Divider,
-    Dropdown,
-    Flex,
-    Input,
-    Popover,
-    Space,
-    type TableColumnsType,
-    Tooltip,
-    Typography,
+  Button,
+  Checkbox,
+  Divider,
+  Dropdown,
+  Flex,
+  Input,
+  Popover,
+  Space,
+  type TableColumnsType,
+  theme,
+  Tooltip,
+  Typography,
 } from 'antd';
-import React, { useCallback, useMemo, useState } from 'react';
-import type { TableDensity } from '@/hooks/use-admin-table';
+import React, {useCallback, useMemo, useState} from 'react';
+import type {TableDensity} from '@/hooks/use-admin-table';
 
 export interface ColumnOption {
     key: string;
@@ -123,6 +124,9 @@ export const TableToolbar: React.FC<TableToolbarProps> = ({
     onToggleColumn,
     onResetColumns,
 }) => {
+  const {token} = theme.useToken();
+  const hasHiddenColumns = hiddenColumnKeys.length > 0;
+
     const densityMenu = useMemo(
         () => ({
             selectedKeys: [density],
@@ -186,8 +190,8 @@ export const TableToolbar: React.FC<TableToolbarProps> = ({
         ) : null;
 
     return (
-        <Flex justify="space-between" align="center" wrap gap={12}>
-            <Space wrap>
+      <Flex justify="space-between" align="center" wrap gap={10}>
+        <Space wrap size={8}>
                 {left}
                 {onSearch && (
                     <Input.Search
@@ -213,6 +217,7 @@ export const TableToolbar: React.FC<TableToolbarProps> = ({
                         <Button
                             type="text"
                             icon={<ReloadOutlined />}
+                            style={{color: token.colorTextSecondary}}
                             onClick={onReload}
                         />
                     </Tooltip>
@@ -223,6 +228,12 @@ export const TableToolbar: React.FC<TableToolbarProps> = ({
                             <Button
                                 type="text"
                                 icon={<ColumnHeightOutlined />}
+                                style={{
+                                  color:
+                                    density !== 'middle'
+                                      ? token.colorPrimary
+                                      : token.colorTextSecondary,
+                                }}
                             />
                         </Tooltip>
                     </Dropdown>
@@ -238,6 +249,11 @@ export const TableToolbar: React.FC<TableToolbarProps> = ({
                                     <BorderlessTableOutlined />
                                 )
                             }
+                            style={{
+                              color: bordered
+                                ? token.colorPrimary
+                                : token.colorTextSecondary,
+                            }}
                             onClick={() => onBorderedChange(!bordered)}
                         />
                     </Tooltip>
@@ -248,8 +264,22 @@ export const TableToolbar: React.FC<TableToolbarProps> = ({
                         placement="bottomRight"
                         content={columnSettingContent}
                     >
-                        <Tooltip title="列显隐设置">
-                            <Button type="text" icon={<SettingOutlined />} />
+                      <Tooltip
+                        title={
+                          hasHiddenColumns
+                            ? `列显隐设置（已隐藏 ${hiddenColumnKeys.length} 列）`
+                            : '列显隐设置'
+                        }
+                      >
+                        <Button
+                          type="text"
+                          icon={<SettingOutlined/>}
+                          style={{
+                            color: hasHiddenColumns
+                              ? token.colorPrimary
+                              : token.colorTextSecondary,
+                          }}
+                        />
                         </Tooltip>
                     </Popover>
                 )}

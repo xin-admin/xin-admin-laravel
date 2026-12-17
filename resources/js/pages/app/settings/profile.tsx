@@ -1,11 +1,11 @@
-import { Form, Head, router, usePage } from '@inertiajs/react';
-import { Alert, Button, Flex, Form as AntdForm, Input, Typography } from 'antd';
+import {Form, Head, router, usePage} from '@inertiajs/react';
+import {Alert, Button, Divider, Flex, Form as AntdForm, Input, Typography,} from 'antd';
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
 import DeleteUser from '@/components/delete-user';
 import Heading from '@/components/heading';
-import { edit } from '@/routes/profile';
-import { send } from '@/routes/verification';
-import type { Auth } from '@/types';
+import {edit} from '@/routes/profile';
+import {send} from '@/routes/verification';
+import type {Auth} from '@/types';
 
 type PageProps = {
     auth: Auth;
@@ -26,8 +26,8 @@ export default function Profile({
 
             <h1 className="sr-only">个人资料设置</h1>
 
-            <Flex vertical gap={32}>
-                <Flex vertical gap="large">
+          <Flex vertical gap={24}>
+            <Flex vertical gap={16}>
                     <Heading
                         variant="small"
                         title="个人资料"
@@ -41,12 +41,9 @@ export default function Profile({
                         }}
                     >
                         {({ processing, errors }) => (
-                            <Flex
-                                vertical
-                                gap="middle"
-                                style={{ maxWidth: 480 }}
-                            >
+                          <Flex vertical gap={16} style={{maxWidth: 480}}>
                                 <AntdForm.Item
+                                  layout="vertical"
                                     label="姓名"
                                     htmlFor="name"
                                     required
@@ -67,6 +64,7 @@ export default function Profile({
                                 </AntdForm.Item>
 
                                 <AntdForm.Item
+                                  layout="vertical"
                                     label="邮箱"
                                     htmlFor="email"
                                     required
@@ -92,7 +90,7 @@ export default function Profile({
                                         <Alert
                                             type="warning"
                                             showIcon
-                                            message="您的邮箱尚未验证。"
+                                            title="您的邮箱尚未验证。"
                                             description={
                                                 <Typography.Text type="secondary">
                                                     <Button
@@ -120,7 +118,7 @@ export default function Profile({
                                     <Alert
                                         type="success"
                                         showIcon
-                                        message="新的验证链接已发送到您的邮箱。"
+                                        title="新的验证链接已发送到您的邮箱。"
                                     />
                                 )}
 
@@ -138,6 +136,8 @@ export default function Profile({
                         )}
                     </Form>
                 </Flex>
+
+            <Divider style={{margin: 0}}/>
 
                 <DeleteUser />
             </Flex>

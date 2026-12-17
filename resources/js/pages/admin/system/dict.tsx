@@ -1,48 +1,60 @@
 import {
-    DeleteOutlined,
-    EditOutlined,
-    PlusOutlined,
-    ReloadOutlined,
-    SearchOutlined,
-    UnorderedListOutlined,
+  DeleteOutlined,
+  EditOutlined,
+  PlusOutlined,
+  ReloadOutlined,
+  SearchOutlined,
+  UnorderedListOutlined,
 } from '@ant-design/icons';
-import { Head } from '@inertiajs/react';
-import type { TableColumnsType } from 'antd';
+import {Head} from '@inertiajs/react';
+import type {TableColumnsType} from 'antd';
 import {
-    App,
-    Badge,
-    Button,
-    Col,
-    Drawer,
-    Flex,
-    Form,
-    Input,
-    InputNumber,
-    Modal,
-    Radio,
-    Row,
-    Space,
-    Table,
-    Tag,
-    Typography,
+  App,
+  Button,
+  Col,
+  Drawer,
+  Flex,
+  Form,
+  Input,
+  InputNumber,
+  Modal,
+  Radio,
+  Row,
+  Select,
+  Space,
+  Table,
+  Tag,
+  Typography,
 } from 'antd';
-import { useCallback, useEffect, useState } from 'react';
+import {useCallback, useMemo, useState} from 'react';
 import {
-    destroy as destroyDict,
-    index as fetchDicts,
-    store as storeDict,
-    update as updateDict,
+  destroy as destroyDict,
+  index as fetchDicts,
+  store as storeDict,
+  update as updateDict,
 } from '@/actions/App/Http/Controllers/Admin/DictController';
 import {
-    destroy as destroyItem,
-    index as fetchItems,
-    store as storeItem,
-    update as updateItem,
+  destroy as destroyItem,
+  index as fetchItems,
+  store as storeItem,
+  update as updateItem,
 } from '@/actions/App/Http/Controllers/Admin/DictItemController';
-import { TableActions } from '@/components/admin';
-import { useAdminAuth } from '@/hooks/use-admin-auth';
-import { adminHttp, formatDateTime } from '@/lib/admin-http';
-import type { DictItemRecord, DictRecord, PaginatedResponse } from '@/types';
+import {
+  AdminFilterCard,
+  AdminStatusBadge,
+  AdminTableCard,
+  TableActions,
+  TableToolbar,
+  useTableColumns,
+} from '@/components/admin';
+import {useAdminAuth} from '@/hooks/use-admin-auth';
+import {useAdminTable} from '@/hooks/use-admin-table';
+import {adminHttp, formatDateTime} from '@/lib/admin-http';
+import type {DictItemRecord, DictRecord, PaginatedResponse} from '@/types';
+
+type DictQueryParams = {
+  status?: number;
+};
 
 const TAG_COLORS = [
     'default',
@@ -63,13 +75,6 @@ export default function AdminDictsPage() {
     const { message } = App.useApp();
     const { can } = useAdminAuth();
 
-    const [loading, setLoading] = useState(false);
-    const [dicts, setDicts] = useState<DictRecord[]>([]);
-    const [total, setTotal] = useState(0);
-    const [current, setCurrent] = useState(1);
-    const [pageSize, setPageSize] = useState(15);
-    const [keyword, setKeyword] = useState('');
-
     const [dictModalOpen, setDictModalOpen] = useState(false);
     const [editingDict, setEditingDict] = useState<DictRecord | null>(null);
     const [dictSubmitting, setDictSubmitting] = useState(false);
@@ -87,34 +92,13 @@ export default function AdminDictsPage() {
     const [itemSubmitting, setItemSubmitting] = useState(false);
     const [itemForm] = Form.useForm();
 
-    const loadDicts = useCallback(
-        async (page = current, size = pageSize, kw = keyword) => {
-            setLoading(true);
-            try {
-                const query: Record<string, string | number> = {
-                    page,
-                    pageSize: size,
-                };
-                if (kw.trim() !== '') {
-                    query.keywordSearch = kw.trim();
-                }
-                const res = await adminHttp.get<PaginatedResponse<DictRecord>>(
-                    fetchDicts.url({ query }),
-                );
-                setDicts(res.data);
-                setTotal(res.total);
-                setCurrent(res.current);
-                setPageSize(res.pageSize);
-            } catch (error) {
-                message.error(
-                    error instanceof Error ? error.message : '加载字典列表失败',
-                );
-            } finally {
-                setLoading(false);
-            }
-        },
-        [current, pageSize, keyword, message],
-    );
+  const table = useAdminTable<DictRecord, DictQueryParams>({
+    defaultPageSize: 15,
+    request: (query) =>
+      adminHttp.get<PaginatedResponse<DictRecord>>(
+        fetchDicts.url({query}),
+      ),
+  });
 
     const loadItems = useCallback(
         async (dictId: number, page = 1) => {
@@ -141,10 +125,6 @@ export default function AdminDictsPage() {
         [message],
     );
 
-    useEffect(() => {
-        void loadDicts(1, pageSize, keyword);
-    }, []);
-
     const handleSaveDict = async () => {
         try {
             const values = await dictForm.validateFields();
@@ -157,7 +137,7 @@ export default function AdminDictsPage() {
                 message.success('字典创建成功');
             }
             setDictModalOpen(false);
-            void loadDicts();
+          await table.reload();
         } catch (error) {
             if (error instanceof Error) {
                 message.error(error.message);
@@ -167,21 +147,29 @@ export default function AdminDictsPage() {
         }
     };
 
-    const handleDeleteDict = async (id: number) => {
-        try {
-            await adminHttp.del(destroyDict.url(id));
-            message.success('删除成功');
-            void loadDicts();
-        } catch (error) {
-            message.error(error instanceof Error ? error.message : '删除失败');
-        }
-    };
+  const handleDeleteDict = useCallback(
+    async (id: number) => {
+      try {
+        await adminHttp.del(destroyDict.url(id));
+        message.success('删除成功');
+        await table.reload();
+      } catch (error) {
+        message.error(
+          error instanceof Error ? error.message : '删除失败',
+        );
+      }
+    },
+    [message, table],
+  );
 
-    const openItemsDrawer = (dict: DictRecord) => {
-        setActiveDict(dict);
-        setDrawerOpen(true);
-        void loadItems(dict.id, 1);
-    };
+  const openItemsDrawer = useCallback(
+    (dict: DictRecord) => {
+      setActiveDict(dict);
+      setDrawerOpen(true);
+      void loadItems(dict.id, 1);
+    },
+    [loadItems],
+  );
 
     const handleSaveItem = async () => {
         if (!activeDict) {
@@ -209,113 +197,169 @@ export default function AdminDictsPage() {
         }
     };
 
-    const handleDeleteItem = async (id: number) => {
-        if (!activeDict) {
-            return;
-        }
-        try {
-            await adminHttp.del(destroyItem.url(id));
-            message.success('删除成功');
-            void loadItems(activeDict.id, itemsPage);
-        } catch (error) {
-            message.error(error instanceof Error ? error.message : '删除失败');
-        }
-    };
+  const handleDeleteItem = useCallback(
+    async (id: number) => {
+      if (!activeDict) {
+        return;
+      }
+      try {
+        await adminHttp.del(destroyItem.url(id));
+        message.success('删除成功');
+        void loadItems(activeDict.id, itemsPage);
+      } catch (error) {
+        message.error(
+          error instanceof Error ? error.message : '删除失败',
+        );
+      }
+    },
+    [activeDict, itemsPage, loadItems, message],
+  );
 
-    const dictColumns: TableColumnsType<DictRecord> = [
-        { title: 'ID', dataIndex: 'id', width: 64 },
-        { title: '字典名称', dataIndex: 'name', width: 140 },
-        {
-            title: '字典编码',
-            dataIndex: 'code',
-            width: 175,
-            render: (code: string) => <Tag color="blue">{code}</Tag>,
-        },
-        { title: '描述', dataIndex: 'describe', ellipsis: true },
-        {
-            title: '状态',
-            dataIndex: 'status',
-            width: 85,
-            render: (s: number) =>
-                s === 0 ? (
-                    <Badge status="success" text="正常" />
-                ) : (
-                    <Badge status="error" text="停用" />
+  const dictColumns = useMemo<TableColumnsType<DictRecord>>(
+    () => [
+      {
+        title: 'ID',
+        dataIndex: 'id',
+        width: 68,
+        render: (id: number) => (
+          <span className="tabular-nums">{id}</span>
+        ),
+      },
+      {
+        title: '字典名称',
+        dataIndex: 'name',
+        align: 'left',
+        width: 155,
+        render: (name: string) => (
+          <Typography.Text strong>{name}</Typography.Text>
+        ),
+      },
+      {
+        title: '字典编码',
+        dataIndex: 'code',
+        width: 185,
+        render: (code: string) => (
+          <Tag color="blue" style={{fontFamily: 'monospace'}}>
+            {code}
+          </Tag>
+        ),
+      },
+      {
+        title: '描述',
+        dataIndex: 'describe',
+        align: 'left',
+        ellipsis: true,
+        render: (desc: string | null) =>
+          desc || (
+            <Typography.Text type="secondary">-</Typography.Text>
+          ),
+      },
+      {
+        title: '状态',
+        dataIndex: 'status',
+        width: 88,
+        render: (s: number) => <AdminStatusBadge active={s === 0}/>,
+      },
+      {
+        title: '排序',
+        dataIndex: 'sort',
+        width: 68,
+        render: (sort: number) => (
+          <span className="tabular-nums">{sort}</span>
                 ),
-        },
-        { title: '排序', dataIndex: 'sort', width: 65 },
-        {
-            title: '创建时间',
-            dataIndex: 'created_at',
-            width: 165,
-            render: (v: string) => formatDateTime(v),
-        },
-        {
-            title: '操作',
-            key: 'actions',
-            align: 'center',
-            fixed: 'right',
-            width: 210,
-            render: (_, record) => (
-                <TableActions
-                    items={[
-                        {
-                            key: 'items',
-                            label: '字典项',
-                            icon: <UnorderedListOutlined />,
-                            hidden: !can('system.dict.item.query'),
-                            onClick: () => openItemsDrawer(record),
-                        },
-                        {
-                            key: 'edit',
-                            label: '编辑',
-                            icon: <EditOutlined />,
-                            hidden: !can('system.dict.list.update'),
-                            onClick: () => {
-                                setEditingDict(record);
-                                dictForm.setFieldsValue(record);
-                                setDictModalOpen(true);
-                            },
-                        },
-                        {
-                            key: 'delete',
-                            label: '删除',
-                            icon: <DeleteOutlined />,
-                            danger: true,
-                            hidden: !can('system.dict.list.delete'),
-                            confirm: {
-                                title: '确认删除该字典？',
-                            },
-                            onClick: () => handleDeleteDict(record.id),
-                        },
-                    ]}
-                />
-            ),
-        },
-    ];
+      },
+      {
+        title: '创建时间',
+        dataIndex: 'created_at',
+        width: 165,
+        render: (v: string) => (
+          <span className="tabular-nums">{formatDateTime(v)}</span>
+        ),
+      },
+      {
+        title: '操作',
+        key: 'actions',
+        align: 'center',
+        fixed: 'right',
+        width: 210,
+        render: (_, record) => (
+          <TableActions
+            items={[
+              {
+                key: 'items',
+                label: '字典项',
+                icon: <UnorderedListOutlined/>,
+                hidden: !can('system.dict.item.query'),
+                onClick: () => openItemsDrawer(record),
+              },
+              {
+                key: 'edit',
+                label: '编辑',
+                icon: <EditOutlined/>,
+                hidden: !can('system.dict.list.update'),
+                onClick: () => {
+                  setEditingDict(record);
+                  dictForm.setFieldsValue(record);
+                  setDictModalOpen(true);
+                },
+              },
+              {
+                key: 'delete',
+                label: '删除',
+                icon: <DeleteOutlined/>,
+                danger: true,
+                hidden: !can('system.dict.list.delete'),
+                confirm: {
+                  title: '确认删除该字典？',
+                },
+                onClick: () => handleDeleteDict(record.id),
+              },
+            ]}
+          />
+        ),
+      },
+    ],
+    [can, dictForm, handleDeleteDict, openItemsDrawer],
+  );
+
+  const {
+    visibleColumns,
+    hiddenKeys,
+    columnOptions,
+    toggleColumn,
+    resetColumns,
+  } = useTableColumns(dictColumns);
 
     const itemColumns: TableColumnsType<DictItemRecord> = [
-        { title: '标签', dataIndex: 'label' },
-        { title: '值', dataIndex: 'value' },
+      {title: '标签', dataIndex: 'label', align: 'left'},
+      {
+        title: '值',
+        dataIndex: 'value',
+        render: (val: string) => (
+          <Typography.Text code>{val}</Typography.Text>
+        ),
+      },
         {
             title: '颜色',
             dataIndex: 'color',
-            width: 100,
+          width: 105,
             render: (color: string) => (
                 <Tag color={color || 'default'}>{color || 'default'}</Tag>
             ),
         },
-        { title: '排序', dataIndex: 'sort', width: 70 },
+      {
+        title: '排序',
+        dataIndex: 'sort',
+        width: 70,
+        render: (sort: number) => (
+          <span className="tabular-nums">{sort}</span>
+        ),
+      },
         {
             title: '状态',
             dataIndex: 'status',
-            width: 90,
-            render: (s: number) =>
-                s === 0 ? (
-                    <Badge status="success" text="正常" />
-                ) : (
-                    <Badge status="error" text="停用" />
-                ),
+          width: 88,
+          render: (s: number) => <AdminStatusBadge active={s === 0}/>,
         },
         {
             title: '操作',
@@ -358,69 +402,104 @@ export default function AdminDictsPage() {
             <Head title="字典管理" />
 
             <Flex vertical gap={16}>
-                <Flex justify="space-between" align="center" wrap gap={12}>
-                    <div>
-                        <Typography.Title level={4} style={{ margin: 0 }}>
-                            字典管理
-                        </Typography.Title>
-                        <Typography.Text type="secondary">
-                            管理系统通用数据字典及字典项枚举配置
-                        </Typography.Text>
-                    </div>
-                    <Space>
-                        <Input
-                            allowClear
-                            placeholder="搜索字典名称 / 编码"
-                            prefix={<SearchOutlined />}
-                            style={{ width: 220 }}
-                            value={keyword}
-                            onChange={(e) => setKeyword(e.target.value)}
-                            onPressEnter={() =>
-                                void loadDicts(1, pageSize, keyword)
-                            }
-                        />
-                        <Button
-                            icon={<ReloadOutlined />}
-                            onClick={() => void loadDicts()}
-                        >
-                            刷新
-                        </Button>
-                        {can('system.dict.list.create') && (
-                            <Button
-                                type="primary"
-                                icon={<PlusOutlined />}
-                                onClick={() => {
-                                    setEditingDict(null);
-                                    dictForm.resetFields();
-                                    dictForm.setFieldsValue({
-                                        status: 0,
-                                        sort: 0,
-                                    });
-                                    setDictModalOpen(true);
-                                }}
-                            >
-                                新增字典
-                            </Button>
-                        )}
+              <AdminFilterCard>
+                <Form layout="inline" className="gap-y-2.5">
+                  <Form.Item label="关键词" className="mb-0!">
+                    <Input
+                      allowClear
+                      placeholder="字典名称 / 编码 / 描述"
+                      style={{width: 220}}
+                      value={table.keyword}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        table.setKeyword(val);
+                        if (val === '') {
+                          void table.searchByKeyword('');
+                        }
+                      }}
+                      onPressEnter={() =>
+                        void table.searchByKeyword(table.keyword)
+                      }
+                    />
+                  </Form.Item>
+                  <Form.Item label="状态" className="mb-0!">
+                    <Select
+                      allowClear
+                      placeholder="全部状态"
+                      style={{width: 120}}
+                      value={table.params.status}
+                      options={[
+                        {label: '正常', value: 0},
+                        {label: '停用', value: 1},
+                      ]}
+                      onChange={(val) =>
+                        void table.search({status: val})
+                      }
+                    />
+                  </Form.Item>
+                  <Form.Item className="mb-0!">
+                    <Space size={8}>
+                      <Button
+                        type="primary"
+                        icon={<SearchOutlined/>}
+                        onClick={() =>
+                          void table.searchByKeyword(
+                            table.keyword,
+                          )
+                        }
+                      >
+                        搜索
+                      </Button>
+                      <Button
+                        icon={<ReloadOutlined/>}
+                        onClick={() => void table.reset()}
+                      >
+                        重置
+                      </Button>
                     </Space>
-                </Flex>
+                  </Form.Item>
+                </Form>
+              </AdminFilterCard>
+
+              <AdminTableCard>
+                <TableToolbar
+                  left={
+                    can('system.dict.list.create') && (
+                      <Button
+                        type="primary"
+                        icon={<PlusOutlined/>}
+                        onClick={() => {
+                          setEditingDict(null);
+                          dictForm.resetFields();
+                          dictForm.setFieldsValue({
+                            status: 0,
+                            sort: 0,
+                          });
+                          setDictModalOpen(true);
+                        }}
+                      >
+                        新增字典
+                      </Button>
+                    )
+                  }
+                  onReload={() => void table.reload()}
+                  density={table.density}
+                  onDensityChange={table.setDensity}
+                  bordered={table.bordered}
+                  onBorderedChange={table.setBordered}
+                  columnOptions={columnOptions}
+                  hiddenColumnKeys={hiddenKeys}
+                  onToggleColumn={toggleColumn}
+                  onResetColumns={resetColumns}
+                />
 
                 <Table<DictRecord>
-                    rowKey="id"
-                    size="middle"
-                    loading={loading}
-                    columns={dictColumns}
-                    dataSource={dicts}
-                    scroll={{ x: 920 }}
-                    pagination={{
-                        current,
-                        pageSize,
-                        total,
-                        showSizeChanger: true,
-                        showTotal: (t) => `共 ${t} 条`,
-                        onChange: (p, s) => void loadDicts(p, s, keyword),
-                    }}
+                  {...table.tableProps}
+                  rowKey="id"
+                  columns={visibleColumns}
+                  scroll={{x: 940}}
                 />
+              </AdminTableCard>
             </Flex>
 
             <Modal
@@ -431,7 +510,7 @@ export default function AdminDictsPage() {
                 onCancel={() => setDictModalOpen(false)}
                 destroyOnHidden
             >
-                <Form form={dictForm} layout="vertical">
+              <Form form={dictForm} layout="vertical" className="mt-3">
                     <Row gutter={16}>
                         <Col span={12}>
                             <Form.Item
@@ -444,7 +523,7 @@ export default function AdminDictsPage() {
                                     },
                                 ]}
                             >
-                                <Input />
+                              <Input placeholder="请输入字典名称"/>
                             </Form.Item>
                         </Col>
                         <Col span={12}>
@@ -458,7 +537,7 @@ export default function AdminDictsPage() {
                                     },
                                 ]}
                             >
-                                <Input />
+                              <Input placeholder="请输入字典编码"/>
                             </Form.Item>
                         </Col>
                         <Col span={12}>
@@ -467,7 +546,10 @@ export default function AdminDictsPage() {
                                 label="状态"
                                 rules={[{ required: true }]}
                             >
-                                <Radio.Group optionType="button">
+                              <Radio.Group
+                                optionType="button"
+                                buttonStyle="solid"
+                              >
                                     <Radio.Button value={0}>正常</Radio.Button>
                                     <Radio.Button value={1}>停用</Radio.Button>
                                 </Radio.Group>
@@ -483,7 +565,10 @@ export default function AdminDictsPage() {
                         </Col>
                         <Col span={24}>
                             <Form.Item name="describe" label="描述">
-                                <Input.TextArea rows={3} />
+                              <Input.TextArea
+                                rows={3}
+                                placeholder="请输入字典描述"
+                              />
                             </Form.Item>
                         </Col>
                     </Row>
@@ -493,13 +578,14 @@ export default function AdminDictsPage() {
             <Drawer
                 title={`字典项管理：${activeDict?.name ?? ''} (${activeDict?.code ?? ''})`}
                 open={drawerOpen}
-                width={760}
+                size={760}
                 onClose={() => setDrawerOpen(false)}
                 destroyOnHidden
                 extra={
                     can('system.dict.item.create') && (
                         <Button
                             type="primary"
+                            size="small"
                             icon={<PlusOutlined />}
                             onClick={() => {
                                 setEditingItem(null);
@@ -527,6 +613,7 @@ export default function AdminDictsPage() {
                         current: itemsPage,
                         pageSize: 15,
                         total: itemsTotal,
+                      showTotal: (t) => `共 ${t} 条`,
                         onChange: (p) => {
                             if (activeDict) {
                                 void loadItems(activeDict.id, p);
@@ -545,7 +632,7 @@ export default function AdminDictsPage() {
                 onCancel={() => setItemModalOpen(false)}
                 destroyOnHidden
             >
-                <Form form={itemForm} layout="vertical">
+              <Form form={itemForm} layout="vertical" className="mt-3">
                     <Row gutter={16}>
                         <Col span={12}>
                             <Form.Item
@@ -555,7 +642,7 @@ export default function AdminDictsPage() {
                                     { required: true, message: '请输入标签' },
                                 ]}
                             >
-                                <Input />
+                              <Input placeholder="请输入显示标签"/>
                             </Form.Item>
                         </Col>
                         <Col span={12}>
@@ -566,7 +653,7 @@ export default function AdminDictsPage() {
                                     { required: true, message: '请输入值' },
                                 ]}
                             >
-                                <Input />
+                              <Input placeholder="请输入字典值"/>
                             </Form.Item>
                         </Col>
                         <Col span={12}>
@@ -575,9 +662,12 @@ export default function AdminDictsPage() {
                                 label="状态"
                                 rules={[{ required: true }]}
                             >
-                                <Radio.Group>
-                                    <Radio value={0}>正常</Radio>
-                                    <Radio value={1}>停用</Radio>
+                              <Radio.Group
+                                optionType="button"
+                                buttonStyle="solid"
+                              >
+                                <Radio.Button value={0}>正常</Radio.Button>
+                                <Radio.Button value={1}>停用</Radio.Button>
                                 </Radio.Group>
                             </Form.Item>
                         </Col>

@@ -1,29 +1,20 @@
 import {
-    ArrowRightOutlined,
-    DashboardOutlined,
-    LoginOutlined,
-    MoonOutlined,
-    NodeIndexOutlined,
-    RocketOutlined,
-    SafetyCertificateOutlined,
+  ArrowRightOutlined,
+  DashboardOutlined,
+  LoginOutlined,
+  MoonOutlined,
+  NodeIndexOutlined,
+  RocketOutlined,
+  SafetyCertificateOutlined,
+  SunOutlined,
 } from '@ant-design/icons';
-import { Head, Link, router, usePage } from '@inertiajs/react';
-import {
-    Button,
-    Card,
-    Col,
-    Flex,
-    Layout,
-    Row,
-    Space,
-    Tag,
-    theme,
-    Typography,
-} from 'antd';
-import React, { ComponentType, CSSProperties } from 'react';
+import {Head, Link, router, usePage} from '@inertiajs/react';
+import {Button, Card, Col, Flex, Layout, Row, Space, Tag, theme, Tooltip, Typography,} from 'antd';
+import type {ComponentType, CSSProperties} from 'react';
 import SiteLogo from '@/components/site-logo';
-import { useSiteConfig } from '@/hooks/use-site-config';
-import { dashboard, home, login, register } from '@/routes';
+import {useAppearance} from '@/hooks/use-appearance';
+import {useSiteConfig} from '@/hooks/use-site-config';
+import {dashboard, home, login, register} from '@/routes';
 
 type Feature = {
     icon: ComponentType<{ style?: CSSProperties }>;
@@ -58,72 +49,123 @@ const features: Feature[] = [
 
 function WelcomeContent() {
     const { auth } = usePage().props;
+  const {resolvedAppearance, updateAppearance} = useAppearance();
     const siteConfig = useSiteConfig();
     const { token } = theme.useToken();
     const isLoggedIn = Boolean(auth.user);
+  const isDark = resolvedAppearance === 'dark';
     const siteDescription =
         siteConfig.describe && siteConfig.describe !== '没有描述'
             ? siteConfig.describe
             : '现代化后台管理脚手架，内置完整认证体系、深色模式与类型安全路由，让你专注于业务本身。';
 
     return (
-        <Layout style={{ minHeight: '100vh' }}>
+      <Layout
+        style={{
+          minHeight: '100vh',
+          backgroundColor: token.colorBgLayout,
+          backgroundImage: isDark
+            ? `radial-gradient(circle at 50% 0%, ${token.colorPrimaryBg} 0%, transparent 48%)`
+            : `radial-gradient(circle at 50% 0%, ${token.colorPrimaryBg} 0%, transparent 52%)`,
+        }}
+      >
             <Layout.Header
                 style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    gap: token.padding,
-                    padding: `0 ${token.paddingLG}px`,
-                    background: 'transparent',
+                  position: 'sticky',
+                  top: 0,
+                  zIndex: 20,
+                  height: 56,
+                  lineHeight: 'normal',
+                  padding: '0 20px',
+                  backgroundColor: isDark
+                    ? 'rgba(17, 17, 20, 0.82)'
+                    : 'rgba(255, 255, 255, 0.86)',
+                  backdropFilter: 'blur(12px)',
+                  WebkitBackdropFilter: 'blur(12px)',
+                  borderBottom: `1px solid ${token.colorBorder}`,
                 }}
             >
+              <Flex
+                align="center"
+                justify="space-between"
+                gap={12}
+                style={{
+                  height: '100%',
+                  maxWidth: 1120,
+                  margin: '0 auto',
+                }}
+              >
                 <Link
-                    href={home()}
-                    className="flex items-center justify-center gap-2"
+                  href={home()}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 10,
+                    textDecoration: 'none',
+                    color: token.colorText,
+                  }}
                 >
-                    <SiteLogo size={36} style={{ borderRadius: 8 }} />
-                    <span className="text-[20px] font-semibold">
-                        {siteConfig.title}
-                    </span>
+                  <SiteLogo size={30} style={{borderRadius: 7}}/>
+                  <span
+                    className="text-[16px] font-semibold tracking-tight"
+                    style={{color: token.colorText}}
+                  >
+                            {siteConfig.title}
+                        </span>
                 </Link>
-                <Space>
-                    {isLoggedIn ? (
-                        <Button
-                            icon={
-                                <DashboardOutlined style={{ fontSize: 16 }} />
-                            }
-                            onClick={() => router.visit(dashboard().url)}
-                        >
-                            控制台
-                        </Button>
-                    ) : (
-                        <>
-                            <Button
-                                type="text"
-                                onClick={() => router.visit(login().url)}
-                            >
-                                登录
-                            </Button>
-                            <Button
-                                onClick={() => router.visit(register().url)}
-                            >
-                                注册
-                            </Button>
-                        </>
-                    )}
+
+                <Space size={6}>
+                  <Tooltip
+                    title={isDark ? '切换到浅色模式' : '切换到深色模式'}
+                  >
+                    <Button
+                      type="text"
+                      icon={
+                        isDark ? <SunOutlined/> : <MoonOutlined/>
+                      }
+                      onClick={() =>
+                        updateAppearance(isDark ? 'light' : 'dark')
+                      }
+                      aria-label="切换主题"
+                    />
+                  </Tooltip>
+                  {isLoggedIn ? (
+                    <Button
+                      type="primary"
+                      icon={<DashboardOutlined/>}
+                      onClick={() => router.visit(dashboard().url)}
+                    >
+                      控制台
+                    </Button>
+                  ) : (
+                    <>
+                      <Button
+                        type="text"
+                        onClick={() => router.visit(login().url)}
+                      >
+                        登录
+                      </Button>
+                      <Button
+                        type="primary"
+                        onClick={() => router.visit(register().url)}
+                      >
+                        注册
+                      </Button>
+                    </>
+                  )}
                 </Space>
+              </Flex>
             </Layout.Header>
 
             <Layout.Content>
                 <Flex
                     vertical
                     align="center"
-                    gap="large"
+                    gap={20}
                     style={{
-                        maxWidth: 760,
+                      maxWidth: 740,
                         margin: '0 auto',
-                        padding: '72px 24px 64px',
+                      padding: '64px 20px 52px',
                         textAlign: 'center',
                     }}
                 >
@@ -133,28 +175,30 @@ function WelcomeContent() {
                     <Typography.Title
                         style={{
                             margin: 0,
-                            fontSize: 'clamp(32px, 6vw, 48px)',
+                          fontSize: 'clamp(30px, 5vw, 44px)',
                             lineHeight: 1.2,
+                          letterSpacing: '-0.02em',
                         }}
                     >
                         欢迎使用 {siteConfig.title}
                     </Typography.Title>
                     <Typography.Paragraph
                         type="secondary"
-                        style={{ margin: 0, maxWidth: 560, fontSize: 16 }}
+                        style={{
+                          margin: 0,
+                          maxWidth: 560,
+                          fontSize: 15,
+                          lineHeight: 1.7,
+                        }}
                     >
                         {siteDescription}
                     </Typography.Paragraph>
-                    <Space size="middle" wrap>
+                  <Space size={12} wrap>
                         {isLoggedIn ? (
                             <Button
                                 type="primary"
                                 size="large"
-                                icon={
-                                    <DashboardOutlined
-                                        style={{ fontSize: 18 }}
-                                    />
-                                }
+                                icon={<DashboardOutlined/>}
                                 onClick={() => router.visit(dashboard().url)}
                             >
                                 进入控制台
@@ -164,23 +208,15 @@ function WelcomeContent() {
                                 <Button
                                     type="primary"
                                     size="large"
-                                    icon={
-                                        <ArrowRightOutlined
-                                            style={{ fontSize: 18 }}
-                                        />
-                                    }
-                                    iconPosition="end"
+                                    icon={<ArrowRightOutlined/>}
+                                    iconPlacement="end"
                                     onClick={() => router.visit(register().url)}
                                 >
                                     立即开始
                                 </Button>
                                 <Button
                                     size="large"
-                                    icon={
-                                        <LoginOutlined
-                                            style={{ fontSize: 18 }}
-                                        />
-                                    }
+                                    icon={<LoginOutlined/>}
                                     onClick={() => router.visit(login().url)}
                                 >
                                     登录账户
@@ -192,34 +228,40 @@ function WelcomeContent() {
 
                 <div
                     style={{
-                        maxWidth: 1080,
+                      maxWidth: 1120,
                         margin: '0 auto',
-                        padding: '0 24px 72px',
+                      padding: '0 20px 64px',
                     }}
                 >
-                    <Row gutter={[24, 24]}>
+                  <Row gutter={[16, 16]}>
                         {features.map((feature) => {
                             const Icon = feature.icon;
 
                             return (
                                 <Col key={feature.title} xs={24} sm={12} lg={6}>
-                                    <Card hoverable style={{ height: '100%' }}>
-                                        <Flex vertical gap="middle">
+                                  <Card
+                                    size="small"
+                                    variant="outlined"
+                                    hoverable
+                                    style={{height: '100%'}}
+                                    styles={{body: {padding: 20}}}
+                                  >
+                                    <Flex vertical gap={12}>
                                             <Flex
                                                 align="center"
                                                 justify="center"
                                                 style={{
-                                                    width: 44,
-                                                    height: 44,
+                                                  width: 40,
+                                                  height: 40,
                                                     borderRadius:
-                                                        token.borderRadiusLG,
+                                                    token.borderRadius,
                                                     background:
                                                         token.colorPrimaryBg,
                                                     color: token.colorPrimary,
                                                 }}
                                             >
                                                 <Icon
-                                                    style={{ fontSize: 22 }}
+                                                  style={{fontSize: 19}}
                                                 />
                                             </Flex>
                                             <Typography.Title
@@ -230,7 +272,11 @@ function WelcomeContent() {
                                             </Typography.Title>
                                             <Typography.Paragraph
                                                 type="secondary"
-                                                style={{ margin: 0 }}
+                                                style={{
+                                                  margin: 0,
+                                                  fontSize: 13,
+                                                  lineHeight: 1.6,
+                                                }}
                                             >
                                                 {feature.description}
                                             </Typography.Paragraph>
@@ -243,8 +289,14 @@ function WelcomeContent() {
                 </div>
             </Layout.Content>
 
-            <Layout.Footer style={{ textAlign: 'center' }}>
-                <Typography.Text type="secondary">
+        <Layout.Footer
+          style={{
+            textAlign: 'center',
+            padding: '16px 20px',
+            background: 'transparent',
+          }}
+        >
+          <Typography.Text type="secondary" style={{fontSize: 12}}>
                     © {new Date().getFullYear()} {siteConfig.title}
                     {siteConfig.subtitle ? ` · ${siteConfig.subtitle}` : ''}
                 </Typography.Text>

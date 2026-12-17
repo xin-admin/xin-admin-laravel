@@ -1,4 +1,4 @@
-import { Alert } from 'antd';
+import {Alert} from 'antd';
 
 export default function AlertError({
     errors,
@@ -11,7 +11,7 @@ export default function AlertError({
         <Alert
             type="error"
             showIcon
-            message={title || '出错了'}
+            title={title || '出错了'}
             description={
                 <ul className="list-inside list-disc">
                     {Array.from(new Set(errors)).map((error, index) => (

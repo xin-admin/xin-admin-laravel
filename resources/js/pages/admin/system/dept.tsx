@@ -1,58 +1,57 @@
 import {
-    BankOutlined,
-    DeleteOutlined,
-    EditOutlined,
-    MenuFoldOutlined,
-    MenuUnfoldOutlined,
-    PlusOutlined,
-    TeamOutlined,
-    UserOutlined,
+  BankOutlined,
+  DeleteOutlined,
+  EditOutlined,
+  MenuFoldOutlined,
+  MenuUnfoldOutlined,
+  PlusOutlined,
+  ReloadOutlined,
+  SearchOutlined,
+  TeamOutlined,
+  UserOutlined,
 } from '@ant-design/icons';
-import { Head } from '@inertiajs/react';
-import type { TableColumnsType, TreeSelectProps } from 'antd';
+import {Head} from '@inertiajs/react';
+import type {TableColumnsType, TreeSelectProps} from 'antd';
 import {
-    App,
-    Badge,
-    Button,
-    Col,
-    Drawer,
-    Flex,
-    Form,
-    Input,
-    InputNumber,
-    Modal,
-    Popconfirm,
-    Radio,
-    Row,
-    Select,
-    Space,
-    Table,
-    Tag,
-    TreeSelect,
-    Typography,
+  App,
+  Button,
+  Col,
+  Drawer,
+  Flex,
+  Form,
+  Input,
+  InputNumber,
+  Modal,
+  Popconfirm,
+  Radio,
+  Row,
+  Select,
+  Space,
+  Table,
+  Tag,
+  TreeSelect,
+  Typography,
 } from 'antd';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import {useCallback, useEffect, useMemo, useState} from 'react';
 import {
-    destroy,
-    index as fetchDepts,
-    store,
-    update,
-    users as fetchDeptUsers,
+  destroy,
+  index as fetchDepts,
+  store,
+  update,
+  users as fetchDeptUsers,
 } from '@/actions/App/Http/Controllers/Admin/DeptController';
 import {
-    TableActions,
-    TableToolbar,
-    useTableColumns,
+  AdminFilterCard,
+  AdminStatusBadge,
+  AdminTableCard,
+  TableActions,
+  TableToolbar,
+  useTableColumns,
 } from '@/components/admin';
-import { useAdminAuth } from '@/hooks/use-admin-auth';
-import type { TableDensity } from '@/hooks/use-admin-table';
-import { adminHttp, formatDateTime } from '@/lib/admin-http';
-import type {
-    AdminRecord,
-    ApiResponse,
-    DeptRecord,
-    PaginatedResponse,
-} from '@/types';
+import {useAdminAuth} from '@/hooks/use-admin-auth';
+import type {TableDensity} from '@/hooks/use-admin-table';
+import {adminHttp, formatDateTime} from '@/lib/admin-http';
+import type {AdminRecord, ApiResponse, DeptRecord, PaginatedResponse,} from '@/types';
 
 const DEPT_TYPE_META: Record<number, { label: string; color: string }> = {
     0: { label: '公司', color: 'blue' },
@@ -346,30 +345,35 @@ export default function AdminDeptsPage() {
             {
                 title: '排序',
                 dataIndex: 'sort',
-                width: 70,
+              width: 72,
+              render: (sort: number) => (
+                <span className="tabular-nums">{sort}</span>
+              ),
             },
             {
                 title: '状态',
                 dataIndex: 'status',
                 width: 90,
-                render: (status: number) =>
-                    status === 0 ? (
-                        <Badge status="success" text="正常" />
-                    ) : (
-                        <Badge status="error" text="停用" />
-                    ),
+              render: (status: number) => (
+                <AdminStatusBadge active={status === 0}/>
+              ),
             },
             {
                 title: '联系电话',
                 dataIndex: 'phone',
                 width: 135,
-                render: (phone: string | null) => phone || '-',
+              render: (phone: string | null) =>
+                phone ? <span className="tabular-nums">{phone}</span> : '-',
             },
             {
                 title: '创建时间',
                 dataIndex: 'created_at',
                 width: 165,
-                render: (value: string) => formatDateTime(value),
+              render: (value: string) => (
+                <span className="tabular-nums">
+                        {formatDateTime(value)}
+                    </span>
+              ),
             },
             {
                 title: '操作',
@@ -431,21 +435,30 @@ export default function AdminDeptsPage() {
     } = useTableColumns(columns);
 
     const userColumns: TableColumnsType<AdminRecord> = [
-        { title: 'ID', dataIndex: 'id', width: 70 },
-        { title: '用户名', dataIndex: 'username' },
-        { title: '昵称', dataIndex: 'nickname' },
-        { title: '邮箱', dataIndex: 'email' },
-        { title: '手机号', dataIndex: 'mobile' },
+      {
+        title: 'ID',
+        dataIndex: 'id',
+        width: 68,
+        render: (id: number) => <span className="tabular-nums">{id}</span>,
+      },
+      {title: '用户名', dataIndex: 'username', align: 'left'},
+      {title: '昵称', dataIndex: 'nickname', align: 'left'},
+      {title: '邮箱', dataIndex: 'email', align: 'left', ellipsis: true},
+      {
+        title: '手机号',
+        dataIndex: 'mobile',
+        width: 125,
+        render: (mobile: string) => (
+          <span className="tabular-nums">{mobile || '-'}</span>
+        ),
+      },
         {
             title: '状态',
             dataIndex: 'status',
-            width: 80,
-            render: (status: number) =>
-                status === 1 ? (
-                    <Tag color="success">正常</Tag>
-                ) : (
-                    <Tag color="error">停用</Tag>
-                ),
+          width: 85,
+          render: (status: number) => (
+            <AdminStatusBadge active={status === 1}/>
+          ),
         },
     ];
 
@@ -454,56 +467,34 @@ export default function AdminDeptsPage() {
             <Head title="部门管理" />
 
             <Flex vertical gap={16}>
-                <Flex justify="space-between" align="center" wrap gap={12}>
-                    <div>
-                        <Typography.Title level={4} style={{ margin: 0 }}>
-                            部门管理
-                        </Typography.Title>
-                        <Typography.Text type="secondary">
-                            以树形表格维护组织架构、部门基础信息及成员列表
-                        </Typography.Text>
-                    </div>
-                    <Space>
-                        {selectedRowKeys.length > 0 &&
-                            can('system.dept.delete') && (
-                                <Popconfirm
-                                    title={`确认删除选中的 ${selectedRowKeys.length} 个部门？`}
-                                    description="存在下级部门的节点将无法删除。"
-                                    onConfirm={() =>
-                                        void handleDelete(selectedRowKeys)
+              <AdminFilterCard>
+                <Form layout="inline" className="gap-y-2.5">
+                  <Form.Item label="关键词" className="mb-0!">
+                    <Input
+                      allowClear
+                      placeholder="部门名称 / 编码"
+                      style={{width: 220}}
+                      value={keyword}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setKeyword(val);
+                        if (val === '') {
+                          setAppliedKeyword('');
                                     }
-                                >
-                                    <Button danger icon={<DeleteOutlined />}>
-                                        批量删除 ({selectedRowKeys.length})
-                                    </Button>
-                                </Popconfirm>
-                            )}
-                        {can('system.dept.create') && (
-                            <Button
-                                type="primary"
-                                icon={<PlusOutlined />}
-                                onClick={() => openCreateModal(0)}
-                            >
-                                新增部门
-                            </Button>
-                        )}
-                    </Space>
-                </Flex>
-
-                <TableToolbar
-                    keyword={keyword}
-                    keywordPlaceholder="搜索部门名称 / 编码"
-                    onKeywordChange={setKeyword}
-                    onSearch={(val) => {
-                        setAppliedKeyword(val);
-                        setExpandedRowKeys(collectExpandableIds(deptTree));
-                    }}
-                    left={
-                        <Space wrap>
+                      }}
+                      onPressEnter={() => {
+                        setAppliedKeyword(keyword);
+                        setExpandedRowKeys(
+                          collectExpandableIds(deptTree),
+                        );
+                      }}
+                    />
+                  </Form.Item>
+                  <Form.Item label="部门类型" className="mb-0!">
                             <Select
                                 allowClear
-                                placeholder="部门类型"
-                                style={{ width: 115 }}
+                                placeholder="全部类型"
+                                style={{width: 120}}
                                 value={typeFilter}
                                 options={[
                                     { label: '公司', value: 0 },
@@ -517,10 +508,12 @@ export default function AdminDeptsPage() {
                                     );
                                 }}
                             />
+                  </Form.Item>
+                  <Form.Item label="状态" className="mb-0!">
                             <Select
                                 allowClear
-                                placeholder="状态"
-                                style={{ width: 105 }}
+                                placeholder="全部状态"
+                                style={{width: 120}}
                                 value={statusFilter}
                                 options={[
                                     { label: '正常', value: 0 },
@@ -533,65 +526,126 @@ export default function AdminDeptsPage() {
                                     );
                                 }}
                             />
-                            <Button onClick={handleResetFilters}>重置</Button>
-                            {allExpandableIds.length > 0 && (
-                                <Button
-                                    icon={
-                                        isAllExpanded ? (
-                                            <MenuFoldOutlined />
-                                        ) : (
-                                            <MenuUnfoldOutlined />
-                                        )
-                                    }
-                                    onClick={() =>
-                                        setExpandedRowKeys(
-                                            isAllExpanded
-                                                ? []
-                                                : allExpandableIds,
-                                        )
-                                    }
-                                >
-                                    {isAllExpanded ? '全部收起' : '全部展开'}
-                                </Button>
-                            )}
-                        </Space>
-                    }
-                    onReload={() => void loadDepts()}
-                    density={density}
-                    onDensityChange={setDensity}
-                    bordered={bordered}
-                    onBorderedChange={setBordered}
-                    columnOptions={columnOptions}
-                    hiddenColumnKeys={hiddenKeys}
-                    onToggleColumn={toggleColumn}
-                    onResetColumns={resetColumns}
+                  </Form.Item>
+                  <Form.Item className="mb-0!">
+                    <Space size={8}>
+                      <Button
+                        type="primary"
+                        icon={<SearchOutlined/>}
+                        onClick={() => {
+                          setAppliedKeyword(keyword);
+                          setExpandedRowKeys(
+                            collectExpandableIds(deptTree),
+                          );
+                        }}
+                      >
+                        搜索
+                      </Button>
+                      <Button
+                        icon={<ReloadOutlined/>}
+                        onClick={handleResetFilters}
+                      >
+                        重置
+                      </Button>
+                    </Space>
+                  </Form.Item>
+                </Form>
+              </AdminFilterCard>
+
+              <AdminTableCard>
+                <TableToolbar
+                  left={
+                    <Space wrap size={8}>
+                      {can('system.dept.create') && (
+                        <Button
+                          type="primary"
+                          icon={<PlusOutlined/>}
+                          onClick={() => openCreateModal(0)}
+                        >
+                          新增部门
+                        </Button>
+                      )}
+                      {allExpandableIds.length > 0 && (
+                        <Button
+                          icon={
+                            isAllExpanded ? (
+                              <MenuFoldOutlined/>
+                            ) : (
+                              <MenuUnfoldOutlined/>
+                            )
+                          }
+                          onClick={() =>
+                            setExpandedRowKeys(
+                              isAllExpanded
+                                ? []
+                                : allExpandableIds,
+                            )
+                          }
+                        >
+                          {isAllExpanded
+                            ? '全部收起'
+                            : '全部展开'}
+                        </Button>
+                      )}
+                      {selectedRowKeys.length > 0 &&
+                        can('system.dept.delete') && (
+                          <Popconfirm
+                            title={`确认删除选中的 ${selectedRowKeys.length} 个部门？`}
+                            description="存在下级部门的节点将无法删除。"
+                            onConfirm={() =>
+                              void handleDelete(
+                                selectedRowKeys,
+                              )
+                            }
+                          >
+                            <Button
+                              danger
+                              icon={<DeleteOutlined/>}
+                            >
+                              批量删除 (
+                              {selectedRowKeys.length})
+                            </Button>
+                          </Popconfirm>
+                        )}
+                    </Space>
+                  }
+                  onReload={() => void loadDepts()}
+                  density={density}
+                  onDensityChange={setDensity}
+                  bordered={bordered}
+                  onBorderedChange={setBordered}
+                  columnOptions={columnOptions}
+                  hiddenColumnKeys={hiddenKeys}
+                  onToggleColumn={toggleColumn}
+                  onResetColumns={resetColumns}
                 />
 
                 <Table<DeptRecord>
-                    rowKey="id"
-                    size={density}
-                    bordered={bordered}
-                    loading={loading}
-                    columns={visibleColumns}
-                    dataSource={filteredTree}
-                    pagination={false}
-                    scroll={{ x: 960 }}
-                    expandable={{
-                        expandedRowKeys,
-                        onExpandedRowsChange: (keys) =>
-                            setExpandedRowKeys(keys.map(Number)),
-                    }}
-                    rowSelection={
-                        can('system.dept.delete')
-                            ? {
-                                  checkStrictly: true,
-                                  selectedRowKeys,
-                                  onChange: (keys) =>
-                                      setSelectedRowKeys(keys.map(Number)),
-                              }
-                            : undefined
-                    }
+                  rowKey="id"
+                  size={density}
+                  bordered={bordered}
+                  loading={loading}
+                  columns={visibleColumns}
+                  dataSource={filteredTree}
+                  pagination={false}
+                  scroll={{x: 960}}
+                  expandable={{
+                    expandedRowKeys,
+                    onExpandedRowsChange: (keys) =>
+                      setExpandedRowKeys(keys.map(Number)),
+                  }}
+                  rowSelection={
+                    can('system.dept.delete')
+                      ? {
+                        checkStrictly: true,
+                        selectedRowKeys,
+                        onChange: (keys) =>
+                          setSelectedRowKeys(keys.map(Number)),
+                      }
+                      : undefined
+                  }
                 />
+              </AdminTableCard>
             </Flex>
 
             <Modal
@@ -603,7 +657,7 @@ export default function AdminDeptsPage() {
                 onCancel={() => setModalOpen(false)}
                 destroyOnHidden
             >
-                <Form form={form} layout="vertical">
+              <Form form={form} layout="vertical" className="mt-3">
                     <Row gutter={16}>
                         <Col span={12}>
                             <Form.Item
@@ -658,7 +712,10 @@ export default function AdminDeptsPage() {
                                 label="部门类型"
                                 rules={[{ required: true }]}
                             >
-                                <Radio.Group optionType="button">
+                              <Radio.Group
+                                optionType="button"
+                                buttonStyle="solid"
+                              >
                                     <Radio.Button value={0}>公司</Radio.Button>
                                     <Radio.Button value={1}>部门</Radio.Button>
                                     <Radio.Button value={2}>岗位</Radio.Button>
@@ -683,7 +740,10 @@ export default function AdminDeptsPage() {
                                 label="状态"
                                 rules={[{ required: true }]}
                             >
-                                <Radio.Group optionType="button">
+                              <Radio.Group
+                                optionType="button"
+                                buttonStyle="solid"
+                              >
                                     <Radio.Button value={0}>正常</Radio.Button>
                                     <Radio.Button value={1}>停用</Radio.Button>
                                 </Radio.Group>
@@ -728,13 +788,13 @@ export default function AdminDeptsPage() {
             <Drawer
                 title={`部门成员：${membersDept?.name ?? ''}`}
                 open={membersDrawerOpen}
-                width={760}
+                size={760}
                 onClose={() => setMembersDrawerOpen(false)}
                 destroyOnHidden
             >
                 <Table<AdminRecord>
                     rowKey="id"
-                    size="middle"
+                    size="small"
                     loading={usersLoading}
                     columns={userColumns}
                     dataSource={deptUsers}

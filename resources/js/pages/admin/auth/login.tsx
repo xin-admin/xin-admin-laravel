@@ -1,8 +1,8 @@
-import { LockOutlined, MailOutlined } from '@ant-design/icons';
-import { Head, router } from '@inertiajs/react';
-import { Alert, Button, Checkbox, Form, Input } from 'antd';
-import { useState } from 'react';
-import { store } from '@/routes/admin/login';
+import {LockOutlined, MailOutlined} from '@ant-design/icons';
+import {Head, router} from '@inertiajs/react';
+import {Alert, Button, Checkbox, Form, Input} from 'antd';
+import {useState} from 'react';
+import {store} from '@/routes/admin/login';
 
 type Props = {
     status?: string;
@@ -53,8 +53,8 @@ export default function Login({ status }: Props) {
                 <Alert
                     type="success"
                     showIcon
-                    message={status}
-                    style={{ marginBottom: 20 }}
+                    title={status}
+                    style={{marginBottom: 16}}
                 />
             )}
 

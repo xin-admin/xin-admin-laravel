@@ -1,40 +1,42 @@
-import { ReloadOutlined, UserOutlined } from '@ant-design/icons';
-import { Head } from '@inertiajs/react';
+import {ReloadOutlined, UserOutlined} from '@ant-design/icons';
+import {Head} from '@inertiajs/react';
 import {
-    Alert,
-    App,
-    Avatar,
-    Button,
-    Card,
-    Col,
-    Divider,
-    Flex,
-    Form,
-    Input,
-    Row,
-    Select,
-    Space,
-    Table,
-    type TableColumnsType,
-    Tabs,
-    Tag,
-    Typography,
+  Alert,
+  App,
+  Avatar,
+  Button,
+  Card,
+  Col,
+  Divider,
+  Flex,
+  Form,
+  Input,
+  Row,
+  Select,
+  Space,
+  Table,
+  type TableColumnsType,
+  Tabs,
+  Tag,
+  Typography,
 } from 'antd';
-import { useMemo, useState } from 'react';
-import { index as fetchAdmins } from '@/actions/App/Http/Controllers/Admin/AdminUserController';
+import {useMemo, useState} from 'react';
+import {index as fetchAdmins} from '@/actions/App/Http/Controllers/Admin/AdminUserController';
 import {
-    AdminSelector,
-    DictSelect,
-    DictTag,
-    FileUploader,
-    ImageUploader,
-    TableToolbar,
-    useTableColumns,
+  AdminSelector,
+  AdminStatusBadge,
+  AdminTableCard,
+  DictSelect,
+  DictTag,
+  FileUploader,
+  ImageUploader,
+  TableToolbar,
+  useTableColumns,
 } from '@/components/admin';
-import { useAdminTable } from '@/hooks/use-admin-table';
-import { useDict } from '@/hooks/use-dict';
-import { adminHttp, formatDateTime } from '@/lib/admin-http';
-import type { AdminRecord, PaginatedResponse, SysFileRecord } from '@/types';
+import {useAdminTable} from '@/hooks/use-admin-table';
+import {useDict} from '@/hooks/use-dict';
+import {adminHttp, formatDateTime} from '@/lib/admin-http';
+import type {AdminRecord, PaginatedResponse, SysFileRecord} from '@/types';
 
 type DemoFormValues = {
     title: string;
@@ -75,13 +77,16 @@ export default function AdminComponentsDemoPage() {
             {
                 title: 'ID',
                 dataIndex: 'id',
-                width: 80,
+              width: 72,
                 sorter: true,
+              render: (id: number) => (
+                <span className="tabular-nums">{id}</span>
+              ),
             },
             {
                 title: '头像',
                 dataIndex: 'avatar_url',
-                width: 72,
+              width: 68,
                 render: (url: string) => (
                     <Avatar
                         size="small"
@@ -93,11 +98,13 @@ export default function AdminComponentsDemoPage() {
             {
                 title: '用户名',
                 dataIndex: 'username',
+              align: 'left',
                 width: 130,
             },
             {
                 title: '昵称',
                 dataIndex: 'nickname',
+              align: 'left',
                 width: 130,
             },
             {
@@ -111,36 +118,37 @@ export default function AdminComponentsDemoPage() {
             {
                 title: '邮箱',
                 dataIndex: 'email',
+              align: 'left',
                 width: 200,
+              ellipsis: true,
             },
             {
                 title: '部门',
                 dataIndex: 'dept_name',
                 width: 140,
                 render: (name: string) =>
-                    name ? <Tag color="volcano">{name}</Tag> : '-',
+                  name ? <Tag color="blue">{name}</Tag> : '-',
             },
             {
                 title: '状态',
                 dataIndex: 'status',
-                width: 100,
+              width: 96,
                 filters: [
                     { text: '正常', value: 1 },
                     { text: '停用', value: 0 },
                 ],
-                render: (status: number) =>
-                    status === 1 ? (
-                        <Tag color="success">正常</Tag>
-                    ) : (
-                        <Tag color="error">停用</Tag>
-                    ),
+              render: (status: number) => (
+                <AdminStatusBadge active={status === 1}/>
+              ),
             },
             {
                 title: '创建时间',
                 dataIndex: 'created_at',
-                width: 175,
+              width: 170,
                 sorter: true,
-                render: (v: string) => formatDateTime(v),
+              render: (v: string) => (
+                <span className="tabular-nums">{formatDateTime(v)}</span>
+              ),
             },
         ],
         [],
@@ -164,29 +172,18 @@ export default function AdminComponentsDemoPage() {
         <>
             <Head title="轻量组件示例" />
 
-            <Flex vertical gap={16}>
-                <div>
-                    <Typography.Title level={4} style={{ margin: 0 }}>
-                        轻量组合组件示例
-                    </Typography.Title>
-                    <Typography.Text type="secondary">
-                        演示原生 Ant Design 6 + useAdminTable + TableToolbar +
-                        业务表单组件（DictTag / DictSelect / AdminSelector /
-                        FileUploader / ImageUploader）的组合写法
-                    </Typography.Text>
-                </div>
-
+          <AdminTableCard>
                 <Tabs
                     items={[
                         {
                             key: 'table',
                             label: 'useAdminTable + TableToolbar',
                             children: (
-                                <Flex vertical gap={16}>
+                              <Flex vertical gap={14}>
                                     <Alert
                                         type="info"
                                         showIcon
-                                        message="无黑盒封装：原生 <Table> 完整保留全部 AntD 属性与 TypeScript 提示，仅通过 useAdminTable + TableToolbar 复用分页、搜索、刷新、密度、边框与列显隐。"
+                                        title="无黑盒封装：原生 <Table> 完整保留全部 AntD 属性与 TypeScript 提示，仅通过 useAdminTable + TableToolbar 复用分页、搜索、刷新、密度、边框与列显隐。"
                                     />
 
                                     <TableToolbar
@@ -435,7 +432,7 @@ export default function AdminComponentsDemoPage() {
                                                             value="0"
                                                             renderType="text"
                                                         />
-                                                        <Divider type="vertical" />
+                                                      <Divider orientation="vertical"/>
                                                         <DictTag
                                                             code="sys_show_hide"
                                                             value="1"
@@ -479,7 +476,7 @@ export default function AdminComponentsDemoPage() {
                                     <Alert
                                         type="info"
                                         showIcon
-                                        message="FileUploader 基于 Inertia.js v3 内置 XHR 客户端（自动携带 XSRF-TOKEN、支持真实上传进度与取消请求）+ Ant Design Upload 封装，支持 button / dragger / picture-card / avatar 四种形态，可直接受控于 AntD Form。"
+                                        title="FileUploader 基于 Inertia.js v3 内置 XHR 客户端（自动携带 XSRF-TOKEN、支持真实上传进度与取消请求）+ Ant Design Upload 封装，支持 button / dragger / picture-card / avatar 四种形态，可直接受控于 AntD Form。"
                                     />
 
                                     <Row gutter={[20, 20]}>
@@ -617,7 +614,7 @@ export default function AdminComponentsDemoPage() {
                         },
                     ]}
                 />
-            </Flex>
+          </AdminTableCard>
         </>
     );
 }
