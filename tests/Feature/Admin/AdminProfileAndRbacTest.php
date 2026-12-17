@@ -138,6 +138,8 @@ test('all migrated admin inertia pages render for super admin and block unauthor
         'admin.files',
         'admin.configs',
         'admin.notices',
+        'admin.operation-logs',
+        'admin.login-logs',
     ];
 
     foreach ($protectedRoutes as $routeName) {

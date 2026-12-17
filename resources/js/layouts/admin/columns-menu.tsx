@@ -1,8 +1,8 @@
-import { router } from '@inertiajs/react';
-import { theme } from 'antd';
+import {router} from '@inertiajs/react';
+import {theme} from 'antd';
 import React from 'react';
-import type { MenuItem } from '@/layouts/admin-menu';
-import { useAdminLayout } from '@/layouts/admin/layout-context';
+import {findFirstLeafMenuItem, type MenuItem} from '@/layouts/admin-menu';
+import {useAdminLayout} from '@/layouts/admin/layout-context';
 import MenuRender from '@/layouts/admin/menu-render';
 
 const { useToken } = theme;
@@ -47,14 +47,14 @@ const ColumnsMenu: React.FC = () => {
             Array.isArray(item.children) &&
             item.children.length > 0
         ) {
-            const firstChild = item.children[0];
-            if (firstChild?.url) {
+          const firstLeaf = findFirstLeafMenuItem(item.children);
+          if (firstLeaf?.url) {
                 const firstKey =
-                    'key' in firstChild && firstChild.key !== undefined
-                        ? String(firstChild.key)
+                  'key' in firstLeaf && firstLeaf.key !== undefined
+                    ? String(firstLeaf.key)
                         : key;
                 setSelectKeys([firstKey]);
-                router.visit(firstChild.url);
+            router.visit(firstLeaf.url);
             }
         }
     };

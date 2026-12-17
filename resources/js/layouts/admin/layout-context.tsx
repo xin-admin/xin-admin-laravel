@@ -1,35 +1,10 @@
-import { usePage } from '@inertiajs/react';
-import React, {
-    createContext,
-    useCallback,
-    useContext,
-    useEffect,
-    useMemo,
-    useState,
-} from 'react';
-import { useAdminAuth } from '@/hooks/use-admin-auth';
-import {
-    useAppearance,
-    type Appearance,
-    type ResolvedAppearance,
-} from '@/hooks/use-appearance';
-import {
-    adminMenuItems,
-    filterPermittedMenuItems,
-    findMenuMatchByUrl,
-    type MenuItem,
-} from '@/layouts/admin-menu';
-import {
-    BRAND_COLOR_PRESETS,
-    DEFAULT_ADMIN_PREFERENCES,
-    resolveXinPalette,
-} from '@/layouts/admin/theme';
-import type {
-    AdminPreferences,
-    LayoutType,
-    RadiusPreset,
-    XinThemePalette,
-} from '@/layouts/admin/typing';
+import {usePage} from '@inertiajs/react';
+import React, {createContext, useCallback, useContext, useEffect, useMemo, useState,} from 'react';
+import {useAdminAuth} from '@/hooks/use-admin-auth';
+import {type Appearance, type ResolvedAppearance, useAppearance,} from '@/hooks/use-appearance';
+import {adminMenuItems, filterPermittedMenuItems, findMenuMatchByUrl, type MenuItem,} from '@/layouts/admin-menu';
+import {BRAND_COLOR_PRESETS, DEFAULT_ADMIN_PREFERENCES, resolveXinPalette,} from '@/layouts/admin/theme';
+import type {AdminPreferences, LayoutType, RadiusPreset, XinThemePalette,} from '@/layouts/admin/typing';
 
 const STORAGE_KEY = 'xin-admin-v3-preferences';
 
@@ -94,6 +69,7 @@ interface AdminLayoutContextType {
     setCollapsed: (collapsed: boolean) => void;
     parentKey: string | undefined;
     setParentKey: (key: string | undefined) => void;
+  matchedOpenKeys: string[];
     selectKeys: string[];
     setSelectKeys: (keys: string[]) => void;
 }
@@ -114,6 +90,7 @@ export const AdminLayoutProvider: React.FC<{ children: React.ReactNode }> = ({
     const [settingOpen, setSettingOpen] = useState(false);
     const [collapsed, setCollapsed] = useState(false);
     const [parentKey, setParentKey] = useState<string | undefined>();
+  const [matchedOpenKeys, setMatchedOpenKeys] = useState<string[]>([]);
     const [selectKeys, setSelectKeys] = useState<string[]>([]);
 
     const menus = useMemo(
@@ -135,6 +112,7 @@ export const AdminLayoutProvider: React.FC<{ children: React.ReactNode }> = ({
         if (selectedKey) {
             setSelectKeys([selectedKey]);
             setParentKey(openKeys[0] ?? selectedKey);
+          setMatchedOpenKeys(openKeys);
         } else if (!parentKey && menus.length > 0) {
             const firstKey =
                 'key' in menus[0] && menus[0].key !== undefined
@@ -193,6 +171,7 @@ export const AdminLayoutProvider: React.FC<{ children: React.ReactNode }> = ({
             setCollapsed,
             parentKey,
             setParentKey,
+          matchedOpenKeys,
             selectKeys,
             setSelectKeys,
         }),
@@ -210,6 +189,7 @@ export const AdminLayoutProvider: React.FC<{ children: React.ReactNode }> = ({
             settingOpen,
             collapsed,
             parentKey,
+          matchedOpenKeys,
             selectKeys,
         ],
     );

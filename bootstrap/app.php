@@ -3,6 +3,7 @@
 use App\Http\Middleware\EnsureAdminHasPermission;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\RecordAdminOperationLog;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -36,6 +37,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'admin.permission' => EnsureAdminHasPermission::class,
+            'admin.operation-log' => RecordAdminOperationLog::class,
         ]);
 
         $middleware->web(append: [

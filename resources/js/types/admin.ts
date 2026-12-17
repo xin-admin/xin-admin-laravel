@@ -198,6 +198,34 @@ export type LoginRecordItem = {
     status: string;
     msg: string;
     login_time: string;
+  admin?: {
+    id: number;
+    username: string;
+    nickname: string;
+  } | null;
+};
+
+export type OperationLogRecord = {
+  id: number;
+  admin_id: number;
+  username: string;
+  nickname: string;
+  module: string;
+  action: string;
+  method: string;
+  route_name: string;
+  path: string;
+  ip: string;
+  location: string;
+  browser: string;
+  os: string;
+  user_agent?: string;
+  request_params?: Record<string, unknown> | null;
+  response_code: number;
+  status: number;
+  error_message: string | null;
+  duration_ms: number;
+  operated_at: string;
 };
 
 export type NoticeRecord = {

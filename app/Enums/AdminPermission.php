@@ -81,6 +81,12 @@ enum AdminPermission: string
     case NoticeUpdate = 'system.notice.update';
     case NoticeDelete = 'system.notice.delete';
 
+    // 日志管理
+    case OperationLogQuery = 'system.log.operation.query';
+    case OperationLogDelete = 'system.log.operation.delete';
+    case LoginLogQuery = 'system.log.login.query';
+    case LoginLogDelete = 'system.log.login.delete';
+
     public function label(): string
     {
         return match ($this) {
@@ -152,6 +158,11 @@ enum AdminPermission: string
             self::NoticeCreate => '新增通知公告',
             self::NoticeUpdate => '编辑通知公告',
             self::NoticeDelete => '删除通知公告',
+
+            self::OperationLogQuery => '查询操作日志',
+            self::OperationLogDelete => '删除操作日志',
+            self::LoginLogQuery => '查询登录日志',
+            self::LoginLogDelete => '删除登录日志',
         };
     }
 
@@ -188,6 +199,9 @@ enum AdminPermission: string
 
             self::NoticeQuery, self::NoticeCreate, self::NoticeUpdate,
             self::NoticeDelete => 'group:system.notice',
+
+            self::OperationLogQuery, self::OperationLogDelete,
+            self::LoginLogQuery, self::LoginLogDelete => 'group:system.log',
         };
     }
 
@@ -202,6 +216,7 @@ enum AdminPermission: string
             'group:system.config' => '站点设置',
             'group:member' => '前台用户管理',
             'group:system.notice' => '通知公告',
+            'group:system.log' => '日志管理',
             default => '系统管理',
         };
     }
