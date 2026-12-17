@@ -144,11 +144,11 @@ class OperationLogService
     {
         $method = strtoupper($request->method());
 
-        if (!in_array($method, self::RECORDABLE_METHODS, true)) {
+        if (! in_array($method, self::RECORDABLE_METHODS, true)) {
             return false;
         }
 
-        $routeName = (string)($request->route()?->getName() ?? '');
+        $routeName = (string) ($request->route()?->getName() ?? '');
 
         if ($routeName !== '' && in_array($routeName, self::EXCLUDED_ROUTES, true)) {
             return false;
@@ -161,17 +161,16 @@ class OperationLogService
      * 记录后台管理员操作日志
      */
     public function record(
-        Request    $request,
-        Admin      $admin,
-        ?Response  $response,
-        int        $durationMs,
+        Request $request,
+        Admin $admin,
+        ?Response $response,
+        int $durationMs,
         ?Throwable $exception = null,
-    ): OperationLog
-    {
-        $routeName = (string)($request->route()?->getName() ?? '');
+    ): OperationLog {
+        $routeName = (string) ($request->route()?->getName() ?? '');
         $meta = $this->resolveMeta($request, $routeName);
-        $ip = (string)$request->ip();
-        $userAgent = (string)$request->userAgent();
+        $ip = (string) $request->ip();
+        $userAgent = (string) $request->userAgent();
         $params = $this->sanitizeParams($request->all());
 
         if ($exception !== null) {
@@ -198,7 +197,7 @@ class OperationLogService
             'action' => mb_substr($meta['action'], 0, 100),
             'method' => strtoupper($request->method()),
             'route_name' => mb_substr($routeName, 0, 120),
-            'path' => mb_substr('/' . ltrim($request->path(), '/'), 0, 255),
+            'path' => mb_substr('/'.ltrim($request->path(), '/'), 0, 255),
             'ip' => mb_substr($ip, 0, 60),
             'location' => ClientInfoParser::resolveLocation($ip),
             'browser' => ClientInfoParser::parseBrowser($userAgent),
@@ -231,18 +230,18 @@ class OperationLogService
             default => '执行操作',
         };
 
-        $target = $routeName !== '' ? $routeName : '/' . ltrim($request->path(), '/');
+        $target = $routeName !== '' ? $routeName : '/'.ltrim($request->path(), '/');
 
         return [
             'module' => '系统管理',
-            'action' => $methodLabel . ' (' . $target . ')',
+            'action' => $methodLabel.' ('.$target.')',
         ];
     }
 
     /**
      * 递归脱敏并规范化请求参数
      *
-     * @param array<mixed> $data
+     * @param  array<mixed>  $data
      * @return array<mixed>
      */
     protected function sanitizeParams(array $data, int $depth = 0): array
@@ -254,7 +253,7 @@ class OperationLogService
         $sanitized = [];
 
         foreach ($data as $key => $value) {
-            $keyString = (string)$key;
+            $keyString = (string) $key;
 
             if ($this->isSensitiveKey($keyString)) {
                 $sanitized[$key] = '******';
@@ -279,7 +278,7 @@ class OperationLogService
             }
 
             if (is_string($value) && mb_strlen($value) > 2000) {
-                $sanitized[$key] = mb_substr($value, 0, 2000) . '...(truncated)';
+                $sanitized[$key] = mb_substr($value, 0, 2000).'...(truncated)';
 
                 continue;
             }
@@ -307,10 +306,10 @@ class OperationLogService
 
     protected function extractErrorMessage(Response $response): string
     {
-        $contentType = (string)$response->headers->get('Content-Type', '');
+        $contentType = (string) $response->headers->get('Content-Type', '');
 
         if ($response instanceof JsonResponse || str_contains($contentType, 'application/json')) {
-            $decoded = json_decode((string)$response->getContent(), true);
+            $decoded = json_decode((string) $response->getContent(), true);
 
             if (is_array($decoded)) {
                 if (isset($decoded['message']) && is_string($decoded['message']) && trim($decoded['message']) !== '') {
@@ -331,6 +330,6 @@ class OperationLogService
             }
         }
 
-        return 'HTTP ' . $response->getStatusCode();
+        return 'HTTP '.$response->getStatusCode();
     }
 }

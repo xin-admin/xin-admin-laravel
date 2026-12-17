@@ -32,9 +32,9 @@ class LoginLogController extends Controller
     {
         $query = LoginRecord::query()->with('admin:id,username,nickname');
 
-        $username = trim((string)$request->input('username', ''));
+        $username = trim((string) $request->input('username', ''));
         if ($username !== '') {
-            $keyword = '%' . $this->escapeLike($username) . '%';
+            $keyword = '%'.$this->escapeLike($username).'%';
             $query->where(static function (Builder $builder) use ($keyword): void {
                 $builder->where('username', 'like', $keyword)
                     ->orWhereHas('admin', static function (Builder $adminQuery) use ($keyword): void {
@@ -44,7 +44,7 @@ class LoginLogController extends Controller
         }
 
         if ($request->filled('status')) {
-            $status = (string)$request->input('status');
+            $status = (string) $request->input('status');
             if (in_array($status, [LoginRecord::STATUS_SUCCESS, LoginRecord::STATUS_FAILED], true)) {
                 $query->where('status', $status);
             }
@@ -62,7 +62,7 @@ class LoginLogController extends Controller
 
         $hasValidSorter = $this->applySanitizedTableQuery($request, $query);
 
-        if (!$hasValidSorter) {
+        if (! $hasValidSorter) {
             $query->orderByDesc('id');
         }
 
@@ -71,7 +71,7 @@ class LoginLogController extends Controller
 
     private function parseDate(mixed $value): ?Carbon
     {
-        if (!is_string($value) || trim($value) === '') {
+        if (! is_string($value) || trim($value) === '') {
             return null;
         }
 
@@ -87,7 +87,7 @@ class LoginLogController extends Controller
     /**
      * 过滤非白名单排序与筛选列后应用通用表格查询
      *
-     * @param Builder<LoginRecord> $query
+     * @param  Builder<LoginRecord>  $query
      */
     private function applySanitizedTableQuery(Request $request, Builder $query): bool
     {
@@ -96,11 +96,11 @@ class LoginLogController extends Controller
 
         if ($request->filled('sorter')) {
             $sorter = is_string($request->input('sorter'))
-                ? json_decode((string)$request->input('sorter'), true)
+                ? json_decode((string) $request->input('sorter'), true)
                 : $request->input('sorter');
 
             if (is_array($sorter) && $sorter !== []) {
-                $column = (string)array_key_first($sorter);
+                $column = (string) array_key_first($sorter);
                 if (in_array($column, self::SORTABLE_COLUMNS, true)) {
                     $hasValidSorter = true;
                 } else {

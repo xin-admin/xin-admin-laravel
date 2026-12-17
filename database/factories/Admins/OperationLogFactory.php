@@ -49,7 +49,7 @@ class OperationLogFactory extends Factory
 
     public function failed(int $code = 422, string $message = '参数校验失败'): static
     {
-        return $this->state(fn(): array => [
+        return $this->state(fn (): array => [
             'response_code' => $code,
             'status' => OperationLog::STATUS_FAILED,
             'error_message' => $message,

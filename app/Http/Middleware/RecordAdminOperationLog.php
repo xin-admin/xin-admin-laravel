@@ -14,20 +14,18 @@ class RecordAdminOperationLog
 {
     public function __construct(
         private readonly OperationLogService $operationLogService,
-    )
-    {
-    }
+    ) {}
 
     /**
      * Handle an incoming request.
      *
-     * @param Closure(Request): Response $next
+     * @param  Closure(Request): Response  $next
      */
     public function handle(Request $request, Closure $next): Response
     {
         $admin = $request->user('admin');
 
-        if (!$admin instanceof Admin || !$this->operationLogService->shouldRecord($request)) {
+        if (! $admin instanceof Admin || ! $this->operationLogService->shouldRecord($request)) {
             return $next($request);
         }
 
@@ -47,15 +45,14 @@ class RecordAdminOperationLog
     }
 
     private function safeRecord(
-        Request    $request,
-        Admin      $admin,
-        ?Response  $response,
-        int        $startedAt,
+        Request $request,
+        Admin $admin,
+        ?Response $response,
+        int $startedAt,
         ?Throwable $exception = null,
-    ): void
-    {
+    ): void {
         try {
-            $durationMs = (int)round((hrtime(true) - $startedAt) / 1_000_000);
+            $durationMs = (int) round((hrtime(true) - $startedAt) / 1_000_000);
             $this->operationLogService->record($request, $admin, $response, $durationMs, $exception);
         } catch (Throwable $logException) {
             Log::warning('Failed to record admin operation log', [

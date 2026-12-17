@@ -75,10 +75,10 @@ Route::middleware(['auth:admin', 'admin.operation-log'])->group(function () {
         ->middleware('admin.permission:'.AdminPermission::NoticeQuery->value)
         ->name('notices');
     Route::inertia('logs/operations', 'admin/system/operation-log')
-        ->middleware('admin.permission:' . AdminPermission::OperationLogQuery->value)
+        ->middleware('admin.permission:'.AdminPermission::OperationLogQuery->value)
         ->name('operation-logs');
     Route::inertia('logs/logins', 'admin/system/login-log')
-        ->middleware('admin.permission:' . AdminPermission::LoginLogQuery->value)
+        ->middleware('admin.permission:'.AdminPermission::LoginLogQuery->value)
         ->name('login-logs');
     Route::post('logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
 
@@ -371,40 +371,40 @@ Route::middleware(['auth:admin', 'admin.operation-log'])->group(function () {
         Route::prefix('log')->name('log.')->group(function () {
             Route::prefix('operation')->name('operation.')->group(function () {
                 Route::get('/', [OperationLogController::class, 'index'])
-                    ->middleware('admin.permission:' . AdminPermission::OperationLogQuery->value)
+                    ->middleware('admin.permission:'.AdminPermission::OperationLogQuery->value)
                     ->name('index');
                 Route::get('modules', [OperationLogController::class, 'modules'])
-                    ->middleware('admin.permission:' . AdminPermission::OperationLogQuery->value)
+                    ->middleware('admin.permission:'.AdminPermission::OperationLogQuery->value)
                     ->name('modules');
                 Route::delete('batch', [OperationLogController::class, 'batchDestroy'])
-                    ->middleware('admin.permission:' . AdminPermission::OperationLogDelete->value)
+                    ->middleware('admin.permission:'.AdminPermission::OperationLogDelete->value)
                     ->name('batch-destroy');
                 Route::delete('clean', [OperationLogController::class, 'clean'])
-                    ->middleware('admin.permission:' . AdminPermission::OperationLogDelete->value)
+                    ->middleware('admin.permission:'.AdminPermission::OperationLogDelete->value)
                     ->name('clean');
                 Route::get('{operationLog}', [OperationLogController::class, 'show'])
                     ->whereNumber('operationLog')
-                    ->middleware('admin.permission:' . AdminPermission::OperationLogQuery->value)
+                    ->middleware('admin.permission:'.AdminPermission::OperationLogQuery->value)
                     ->name('show');
                 Route::delete('{operationLog}', [OperationLogController::class, 'destroy'])
                     ->whereNumber('operationLog')
-                    ->middleware('admin.permission:' . AdminPermission::OperationLogDelete->value)
+                    ->middleware('admin.permission:'.AdminPermission::OperationLogDelete->value)
                     ->name('destroy');
             });
 
             Route::prefix('login')->name('login.')->group(function () {
                 Route::get('/', [LoginLogController::class, 'index'])
-                    ->middleware('admin.permission:' . AdminPermission::LoginLogQuery->value)
+                    ->middleware('admin.permission:'.AdminPermission::LoginLogQuery->value)
                     ->name('index');
                 Route::delete('batch', [LoginLogController::class, 'batchDestroy'])
-                    ->middleware('admin.permission:' . AdminPermission::LoginLogDelete->value)
+                    ->middleware('admin.permission:'.AdminPermission::LoginLogDelete->value)
                     ->name('batch-destroy');
                 Route::delete('clean', [LoginLogController::class, 'clean'])
-                    ->middleware('admin.permission:' . AdminPermission::LoginLogDelete->value)
+                    ->middleware('admin.permission:'.AdminPermission::LoginLogDelete->value)
                     ->name('clean');
                 Route::delete('{loginRecord}', [LoginLogController::class, 'destroy'])
                     ->whereNumber('loginRecord')
-                    ->middleware('admin.permission:' . AdminPermission::LoginLogDelete->value)
+                    ->middleware('admin.permission:'.AdminPermission::LoginLogDelete->value)
                     ->name('destroy');
             });
         });

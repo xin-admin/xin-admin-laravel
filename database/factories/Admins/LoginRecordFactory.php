@@ -39,7 +39,7 @@ class LoginRecordFactory extends Factory
 
     public function failed(string $message = '账号或密码错误'): static
     {
-        return $this->state(fn(): array => [
+        return $this->state(fn (): array => [
             'status' => LoginRecord::STATUS_FAILED,
             'msg' => $message,
         ]);
