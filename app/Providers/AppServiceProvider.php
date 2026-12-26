@@ -5,7 +5,6 @@ namespace App\Providers;
 use App\Services\SiteConfigService;
 use App\Support\BoostExtraMcpSync;
 use Carbon\CarbonImmutable;
-use Illuminate\Support\Facades\URL;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Events\CommandFinished;
 use Illuminate\Http\Request;
@@ -35,7 +34,6 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        $this->configureHttps();
         $this->configureDefaults();
         $this->configureRateLimiting();
         $this->configureViewComposers();
@@ -102,15 +100,5 @@ class AppServiceProvider extends ServiceProvider
 
             $this->app->make(BoostExtraMcpSync::class)->handle($event);
         });
-    }
-
-    /**
-     * Force HTTPS URL generation in production behind a reverse proxy.
-     */
-    protected function configureHttps(): void
-    {
-        if (app()->isProduction()) {
-            URL::forceScheme('https');
-        }
     }
 }
